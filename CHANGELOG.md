@@ -10,6 +10,9 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 - nbAF's depth dimensions are white with a thin dark edge, so they read on the blue areas and on any background.
 - nbGFADemo adds the same example district as nbAFDemo (about 450 storey volumes from a real hand-made model) instead of three small blocks.
 
+### Fixed
+- nbAF's building list shows the dot between a building's volume count and its clashes ("4 vol. · 1 clash"), instead of a gap.
+
 ## [0.4.0-beta.1] - 2026-11-24
 
 ### Added

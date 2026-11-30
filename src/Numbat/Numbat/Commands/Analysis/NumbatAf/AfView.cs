@@ -291,6 +291,7 @@ namespace Numbat.Commands.Analysis.NumbatAf
             g.DrawText(KitFonts.Caption, c.Text3, left, line2, detail);
             if (b.Flags > 0)
             {
+                g.DrawText(KitFonts.Caption, c.Text3, left + KitPaint.Measure(KitFonts.Caption, detail).Width, line2, " · ");
                 float dx = KitPaint.Measure(KitFonts.Caption, detail + " · ").Width;
                 g.DrawText(KitFonts.Caption, c.Err, left + dx, line2,
                     KitPaint.Fit(KitFonts.Caption, $"{b.Flags} clash{(b.Flags == 1 ? "" : "es")}", plotRect.X - 8 - left - dx));
