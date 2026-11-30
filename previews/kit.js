@@ -60,6 +60,9 @@ const ICONS = {
   check: '<path d="M3.5 8.5L6.5 11.5L12.5 4.5"/>',
   pie: '<circle cx="8" cy="8" r="6"/><path d="M8 8V2A6 6 0 0 1 13.64 10.05Z" class="dot"/>',
   bars: '<path d="M2.5 4H13.5M2.5 8H9.5M2.5 12H11.5"/>',
+  reset: '<path d="M4.46 4.46A5 5 0 1 1 3 8M3 2.5V5.5H6"/>',
+  folder: '<path d="M1.5 4V12.5H14.5V5.5H7.5L6 4Z"/>',
+  question: '<circle cx="8" cy="8" r="6.25"/><path d="M6.1 6.6A1.9 1.9 0 1 1 9.34 7.94L8.3 8.6M8.1 8.8L8 9.5"/><circle cx="8" cy="11.6" r="0.8" class="dot"/>',
 };
 export function icon(name, x, y, color, size = 16) {
   return `<svg style="position:absolute;left:${x}px;top:${y}px" width="${size}" height="${size}" viewBox="0 0 16 16"
@@ -145,6 +148,34 @@ export function wrapped(x, y, w, s, font, color) {
   }
   lines.push(line);
   return [lines.map((l, i) => text(x, y + i * font[2], l, font, color)).join(''), y + lines.length * font[2]];
+}
+
+/** Segmented control (KitPaint.Segmented): equal segments, the selected one raised. */
+export function segmented(x, y, w, options, selected) {
+  let h = rect(x, y, w, K.controlH, { fill: C.surface2, stroke: C.border, r: 5 });
+  const sw = (w - 4 - 2 * (options.length - 1)) / options.length;
+  options.forEach((o, i) => {
+    const sx = x + 2 + i * (sw + 2);
+    if (i === selected) h += rect(sx, y + 2, sw, K.controlH - 4, { fill: C.surface, stroke: C.outline, r: 3 });
+    const tw = measure(F.label, o);
+    h += textMiddle(sx + (sw - tw) / 2, y + 2, K.controlH - 4, o, F.label, i === selected ? C.text : C.text2);
+  });
+  return h;
+}
+
+/** A native text box: white, outlined, with its text (or a grey placeholder) and an optional caret. */
+export function textbox(x, y, w, value, { placeholder = '', caret = false, focused = false } = {}) {
+  let h = rect(x, y, w, K.controlH, { fill: '#fff', stroke: focused ? C.accent : C.outline, r: 3 });
+  const shown = value || placeholder;
+  h += textMiddle(x + 7, y, K.controlH, shown, F.body, value ? C.text : C.text3, { maxW: w - 14 });
+  if (caret) h += rect(x + 7 + (value ? measure(F.body, value) : 0) + 1, y + 6, 1, K.controlH - 12, { fill: C.text });
+  return h;
+}
+
+/** A grid tick box, 13 px. */
+export function checkbox(x, y, on, disabled = false) {
+  if (disabled) return '';
+  return rect(x, y, 13, 13, { fill: '#fff', stroke: C.outline, r: 2 }) + (on ? icon('check', x - 1.5, y - 1.5, C.text, 16) : '');
 }
 
 /** Thin bar on a track (KitPaint.Bar): 4 px high, rounded, filled to `fraction`. */
