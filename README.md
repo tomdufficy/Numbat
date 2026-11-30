@@ -44,6 +44,10 @@ Everything is done from the window. These helper commands are for macros and key
 
 Draws the Abstandsflächen of a massing model: the areas in front of outer walls that German building codes require to be kept free. Model buildings the same way as for nbGFA (one closed box per storey, stacked; a pitched roof can be its own volume), and add them in the nbAF window. nbAF shows one Abstandsfläche per building face (stepped walls joined, as the Hamburg FAQ asks) as a live preview, checks every building against every other, and numbers and lists the clashes, explaining each one: overlapping areas, areas reaching into another building, and areas reaching another building's plot.
 
+<p align="center">
+  <img src="assets/demos/nbAF.webp" width="900" alt="nbAF: adding four buildings shows two clashes in the window and the model; deleting two set-back storeys clears them">
+</p>
+
 - **Rules:** Hamburg, HBauO § 6 (2025 text). Depth 0.4 H, at least 2.50 m (0.2 H in GE/GI). Roofs under 70° add a third of their height to H, steeper roofs all of it, and gable walls count up to the ridge. Every value can be changed in the window, for example when a Bebauungsplan sets other depths, and is saved in the file.
 - **Roads:** add road centre lines and nbAF flags Abstandsflächen reaching past a road's middle (§ 6 Abs. 2).
 - **Model check:** what looks exact often isn't. Volumes closer than 10 mm count as one building, buildings that almost touch are listed for you to join or keep apart, and Colour by building shows what nbAF counts as one building.

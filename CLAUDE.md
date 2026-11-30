@@ -26,6 +26,8 @@ docs/nbAF.md                         nbAF user guide, embedded in the plugin and
 docs/nbAnon.md                       nbAnon user guide, embedded in the plugin and shown by nbAnonHelp
 docs/food4rhino.md                   what is on the Food4Rhino page, and when it needs updating (checked at every release)
 docs/images/                         PNGs of the guides' diagrams, exported from code for GitHub
+previews/                            animated previews of the tools (three.js, rendered headless; see "Animated previews")
+assets/demos/                        the previews' output (<tool>.webp for the README, <tool>.gif for Food4Rhino) and older hand-made GIFs
 docs/sources/                        legal texts behind nbAF's rules (PDFs ship with the plugin) and the rules table
 CHANGELOG.md                         Keep a Changelog; [Unreleased] is always current
 ```
@@ -65,6 +67,16 @@ New and reworked windows and dialogs use the kit so all of Numbat looks and beha
 nbGFA keeps its user guide in `docs/nbGFA.md`. Update it in the same change as any change to nbGFA's commands, window, menus, units or GFA rules, written for architects (plain steps, no code).
 
 Guides are shown in Rhino by `KitHelpWindow`, which renders a small Markdown subset (`#`, `##`, `- ` bullets, paragraphs, and images as `![caption](images/name.png)` on a line of their own). Keep guides to that subset; tables belong in other docs. An image is drawn in code by the command (the `images` callback of `KitHelpWindow.Show`, e.g. `AfDiagrams.Create`), so it follows light and dark mode; the PNG in `docs/images/` is only for GitHub. It is exported from the same code with `AfDiagrams.SavePng` in light mode at scale 2 (in Rhino, for example with the Rhino MCP `run_csharp` tool and reflection, since the class is internal). Export it again whenever a diagram changes. Prefix every per-user plugin setting of a command with its own prefix (`af.` for nbAF) so commands don't share window positions or colours.
+
+## Animated previews (`previews/`)
+
+The README's animations are generated, not recorded: short scenes drawn with three.js and rendered in a headless Edge, so they can be made again whenever a tool changes. No Rhino is involved. They are illustrations of how a tool works, not output of its code.
+- `npm install` once in `previews/`, then `npm run render` (all scenes) or `npm run render -- nbAF` (one). Needs Node, Microsoft Edge and ffmpeg on the PATH. `npm run serve` plays the scenes in a browser.
+- Each scene writes `assets/demos/<scene>.webp` for the README and `<scene>.gif` for Food4Rhino. Keep a README preview under about 1 MB.
+- One scene per tool in `previews/scenes/<tool>.js`. Files starting with `_` are shared code or drafts and are not rendered: `_nbAF.js` (nbAF's story, window and layouts), `_afGeometry.js` (Abstandsflächen from storey volumes, following the rules in `docs/nbAF.md`), `_draft-nbAF-demo.js` (nbAF on nbAFDemo's district, parked).
+- `stage.js` holds the shared look (camera, light, drawing helpers); `kit.js` recreates the UI kit in HTML: `Kit.cs` light palette, `KitFonts` sizes, `KitPaint` parts and `KitIcons`. A tool's window in a preview copies its view's layout code (for nbAF, `AfView.Body`), with the same texts and coordinates.
+- Shown interactions use the same cues everywhere: a ring where a click lands, a keycap for keys (Shift, Delete), a selection box for window selection.
+- Render a tool's preview again in the same change as anything that changes how its window or viewport preview looks, and check the frames (`previews/.frames/<scene>/`) before committing.
 
 ## nbAF (`Commands/Analysis/NumbatAf/`)
 
