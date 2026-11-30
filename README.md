@@ -38,7 +38,7 @@ Everything is done from the window. These helper commands are for macros and key
 | `nbGFAAssign` | Select volumes, then pick a use (or Exclude) on the command line. |
 | `nbGFACheck` | Checks assigned volumes: open, tilted, no flat bottom, overlapping. |
 | `nbGFAHelp` | Opens the guide. |
-| `nbGFADemo` | Adds three example blocks (2, 4 and 6 storeys) to try nbGFA on. |
+| `nbGFADemo` | Adds an example district (some 450 storey volumes, the same as `nbAFDemo`) to try nbGFA on. |
 
 ## nbAF
 

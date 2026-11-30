@@ -1,4 +1,4 @@
-# nbAFDemo site: a district mass model of storey volumes, moved to the origin.
+# Demo site, built by every demo command (nbAFDemo, nbGFADemo, ...): a district mass model of storey volumes, moved to the origin.
 # Metres. V = volume: base z, height, then the corners of its plan outline (x y, anticlockwise).
 # Geometry only, no names or other data from the source file. Its small modelling gaps and overlaps are kept on purpose.
 V 0 4.3 18.831686 120.032771 4.754916 109.802231 0.177996 84.850076 14.254766 95.080616

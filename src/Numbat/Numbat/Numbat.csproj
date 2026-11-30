@@ -30,8 +30,8 @@
     <EmbeddedResource Include="..\..\..\docs\nbAF.md" LogicalName="Numbat.Docs.nbAF.md" />
     <!-- The nbAnon guide, shown by nbAnonHelp and the ? button in the nbAnon window. -->
     <EmbeddedResource Include="..\..\..\docs\nbAnon.md" LogicalName="Numbat.Docs.nbAnon.md" />
-    <!-- nbAFDemo's site: plain coordinates (see the file's header), built into Rhino geometry by the command. -->
-    <EmbeddedResource Include="Commands\Analysis\NumbatAf\AfDemoSite.txt" LogicalName="Numbat.Demo.AfDemoSite.txt" />
+    <!-- The demo site of every demo command: plain coordinates (see the file's header), built into Rhino geometry by DemoSite. -->
+    <EmbeddedResource Include="Commands\Demo\DemoSite.txt" LogicalName="Numbat.Demo.DemoSite.txt" />
   </ItemGroup>
 
   <ItemGroup>
