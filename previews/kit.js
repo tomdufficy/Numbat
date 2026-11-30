@@ -10,7 +10,7 @@ export const C = {
   ok: '#15803D', warn: '#8A5A06', err: '#C2410C',
 };
 
-export const K = { controlH: 28, headerH: 44, pad: 12, gap: 8, radiusControl: 4, radiusCard: 6, iconSize: 16 };
+export const K = { controlH: 28, headerH: 44, pad: 12, gap: 8, radiusControl: 4, radiusCard: 6, iconSize: 16, labelColumn: 96 };
 
 const FAMILY = "Inter, 'Segoe UI', sans-serif"; // single quotes: it goes inside style="…" attributes
 // size px, weight, line height (what Eto's MeasureString("Hg") gives for Segoe UI)
@@ -233,7 +233,7 @@ export function windowFrame(x, y, w, h, title, body) {
       background:${C.surface};box-shadow:0 0 0 1px rgba(0,0,0,.18),0 12px 32px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08)">
     <div style="position:absolute;${box(0, 0, w + 2, tb)}background:#F3F3F3">
       ${mark(10, (tb - 16) / 2)}
-      ${text(34, (tb - 16) / 2, title, [12, 400, 16], C.text)}
+      ${text(34, (tb - 16) / 2, title, [12, 400, 16], C.text, { maxW: w + 2 - 138 - 34 - 8 })}
       ${glyph(w + 2 - 138 + 18, '<path d="M0 5.5H10"/>')}
       ${glyph(w + 2 - 92 + 18, '<rect x="0.5" y="0.5" width="9" height="9" rx="1"/>')}
       ${glyph(w + 2 - 46 + 18, '<path d="M0.5 0.5L9.5 9.5M9.5 0.5L0.5 9.5"/>')}

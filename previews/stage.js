@@ -140,7 +140,7 @@ export function createStage(canvas, ui, size = FRAME) {
     },
 
     /** A pitched roof on rectangle `r` from eaves height `y` up `height`, its ridge along `axis` ('x' or 'z'). */
-    roof(r, y, height, axis, { color = palette.massing, edge = palette.edge } = {}) {
+    roof(r, y, height, axis, { color = palette.massing, edge = palette.edge, map = null } = {}) {
       const top = y + height, mx = (r.x0 + r.x1) / 2, mz = (r.z0 + r.z1) / 2;
       const v = axis === 'x'
         ? [[r.x0, y, r.z0], [r.x1, y, r.z0], [r.x1, y, r.z1], [r.x0, y, r.z1], [r.x0, top, mz], [r.x1, top, mz]]
@@ -153,8 +153,9 @@ export function createStage(canvas, ui, size = FRAME) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.computeVertexNormals();
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide,
-        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      if (map) boxMap(geo, [0, 0, 0], map);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: map ? 0xffffff : color, map: map?.texture ?? null,
+        side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
       dynamic.add(mesh);
       dynamic.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({ color: edge })));
     },
@@ -230,12 +231,13 @@ export function createStage(canvas, ui, size = FRAME) {
     },
 
     /** A massing block on footprint `r` from `y0`, `height` high, with storey lines every `storey`. */
-    block(r, height, { y0 = 0, storey = 3, color = palette.massing, edge = palette.edge } = {}) {
+    block(r, height, { y0 = 0, storey = 3, color = palette.massing, edge = palette.edge, map = null } = {}) {
       if (height <= 1e-6) return;
       const w = r.x1 - r.x0, d = r.z1 - r.z0;
       const geo = new THREE.BoxGeometry(w, height, d);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
-        color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      if (map) boxMap(geo, [(r.x0 + r.x1) / 2, y0 + height / 2, (r.z0 + r.z1) / 2], map);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: map ? 0xffffff : color, map: map?.texture ?? null,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
       mesh.position.set((r.x0 + r.x1) / 2, y0 + height / 2, (r.z0 + r.z1) / 2);
       dynamic.add(mesh);
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: edge }));
@@ -247,6 +249,24 @@ export function createStage(canvas, ui, size = FRAME) {
     },
   };
   return stage;
+}
+
+/**
+ * Box mapping, as Rhino's: each face takes the texture projected along its main axis, in world units.
+ * `map`: { texture, size: [x, y, z] repeat in metres, shift: [x, y, z] in metres }. `origin` places the geometry's
+ * local coordinates in the world.
+ */
+export function boxMap(geo, origin, { size, shift }) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const x = (p.getX(i) + origin[0] - shift[0]) / size[0];
+    const y = (p.getY(i) + origin[1] - shift[1]) / size[1];
+    const z = (p.getZ(i) + origin[2] - shift[2]) / size[2];
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    const [u, v] = ax >= ay && ax >= az ? [-Math.sign(n.getX(i)) * z, y] : az >= ay ? [Math.sign(n.getZ(i)) * x, y] : [x, z];
+    uv[2 * i] = u; uv[2 * i + 1] = v;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
 // ---- small helpers for scenes ----------------------------------------------------------

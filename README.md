@@ -87,6 +87,10 @@ The guide is in [docs/nbAnon.md](docs/nbAnon.md), and in Rhino behind the window
 
 Breaks up obviously repeating textures such as brick, stone or timber cladding. Select surfaces, polysurfaces, meshes or SubDs, open the window and click **Shuffle** as often as you like. Each click moves their box mapping by a new random amount and is one undo step.
 
+<p align="center">
+  <img src="assets/demos/nbTextureShuffle.webp" width="900" alt="nbTextureShuffle: timber boards that all show the same grain and knots are shuffled until each looks like a different piece of wood">
+</p>
+
 - **Repeat X / Y / Z**: the size of one texture repeat. Changing it resizes the selection's mapping straight away.
 - **Align to**: World keeps neighbouring objects continuous; Object follows each object's largest flat face.
 - **Same for all selected**: every selected object moves by the same amount; off, each gets its own.
