@@ -58,6 +58,8 @@ const ICONS = {
   chevronRight: '<path d="M6.5 4.5L10 8L6.5 11.5"/>',
   layer: '<path d="M8 2L1.5 5.5L8 9L14.5 5.5Z M1.5 10.5L8 14L14.5 10.5"/>',
   check: '<path d="M3.5 8.5L6.5 11.5L12.5 4.5"/>',
+  pie: '<circle cx="8" cy="8" r="6"/><path d="M8 8V2A6 6 0 0 1 13.64 10.05Z" class="dot"/>',
+  bars: '<path d="M2.5 4H13.5M2.5 8H9.5M2.5 12H11.5"/>',
 };
 export function icon(name, x, y, color, size = 16) {
   return `<svg style="position:absolute;left:${x}px;top:${y}px" width="${size}" height="${size}" viewBox="0 0 16 16"
@@ -143,6 +145,12 @@ export function wrapped(x, y, w, s, font, color) {
   }
   lines.push(line);
   return [lines.map((l, i) => text(x, y + i * font[2], l, font, color)).join(''), y + lines.length * font[2]];
+}
+
+/** Thin bar on a track (KitPaint.Bar): 4 px high, rounded, filled to `fraction`. */
+export function bar(x, y, w, fraction, fill, h = 4) {
+  const f = Math.max(0, Math.min(1, fraction)) * w;
+  return rect(x, y, w, h, { fill: C.border, r: h / 2 }) + (f > 0.5 ? rect(x, y, Math.max(f, h), h, { fill, r: h / 2 }) : '');
 }
 
 /** Status box (KitPaint.Callout): icon and wrapped text on surface-2. Returns [html, height]. kind: info | warning */

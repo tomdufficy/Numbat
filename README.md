@@ -29,6 +29,10 @@ In Rhino, open the **Package Manager**, tick **Include pre-releases**, search fo
 
 Tracks gross floor area while you model. Model each storey as one closed box and give it a use (Residential, Office, ..., or Unassigned while you decide). A floating window shows each use's GFA and share of the total, flags uses outside their limits (% or m²) with the numbers on hover, and warns when the total is off its target. GFA is reported in m².
 
+<p align="center">
+  <img src="assets/demos/nbGFA.webp" width="900" alt="nbGFA: selecting buildings and clicking a use assigns them; Office goes over its 40% limit until its set-back storeys move to Residential">
+</p>
+
 The full guide is in [docs/nbGFA.md](docs/nbGFA.md), and in Rhino behind the window's **?** button.
 
 Everything is done from the window. These helper commands are for macros and keyboard users. They don't appear as you type, but work when typed in full:
