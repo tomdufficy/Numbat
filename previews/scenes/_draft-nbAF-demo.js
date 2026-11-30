@@ -1,7 +1,7 @@
 // DRAFT, not rendered (files starting with _ are skipped): nbAF on nbAFDemo's district, kept for later.
 // To try it, copy it to scenes/nbAF-demo.js and run: npm run render -- nbAF-demo
 //
-// nbAF on nbAFDemo's district: the six southern blocks of the demo site (read from the plugin's AfDemoSite.txt,
+// nbAF on nbAFDemo's district: the six southern blocks of the demo site (read from the plugin's Commands/Demo/DemoSite.txt,
 // so the preview always shows the demo geometry), with two storeys added on one corner of B3 for a second clash.
 // The user selects the blocks and clicks Add: two clashes. For each, they click the clash in the window (nbAF
 // zooms to it), select the storeys that cause it and press Delete, until every check passes. Then they zoom
@@ -39,7 +39,7 @@ const GONE = 0.05; // the storeys disappear just after Delete
 
 /** nbAFDemo's volumes: { id, pts: [[x, z]], y0, y1 }, plan x east and z south (Rhino's y flipped). */
 async function loadSite() {
-  const text = await (await fetch('/site/AfDemoSite.txt')).text();
+  const text = await (await fetch('/site/DemoSite.txt')).text();
   return text.split('\n').filter(l => l.startsWith('V ')).map((l, id) => {
     const n = l.trim().split(/\s+/).slice(1).map(Number), pts = [];
     for (let i = 2; i < n.length; i += 2) pts.push([n[i], -n[i + 1]]);

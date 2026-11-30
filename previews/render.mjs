@@ -18,8 +18,8 @@ const GIF_FPS = 20;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  // /site/ serves nbAFDemo's site file from the plugin source, so previews use the same geometry as the demos.
-  const site = resolve(root, '..', 'src', 'Numbat', 'Numbat', 'Commands', 'Analysis', 'NumbatAf');
+  // /site/ serves the demo site (DemoSite.txt) from the plugin source, so previews use the same geometry as the demos.
+  const site = resolve(root, '..', 'src', 'Numbat', 'Numbat', 'Commands', 'Demo');
   const file = path.startsWith('/site/') ? resolve(site, '.' + path.slice(5))
     : resolve(root, '.' + (path === '/' ? '/index.html' : path));
   if (!file.startsWith(root) && !file.startsWith(site)) { res.writeHead(403).end(); return; }
