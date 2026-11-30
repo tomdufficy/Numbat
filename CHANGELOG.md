@@ -8,6 +8,7 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 - nbGFA draws each volume in its use's colour while its window is open, in every display mode (Arctic and Rendered too), instead of changing the volumes' object colours. Volumes coloured by an earlier version keep that colour until they are assigned again.
 - nbGFA and nbAF each have an eye in their window header. When both are open, only one shows its colours in the viewports, so they don't mix: the one opened last. Click a closed eye to switch, or the open eye to hide them.
 - nbAF's depth dimensions are white with a thin dark edge, so they read on the blue areas and on any background.
+- nbGFADemo adds the same example district as nbAFDemo (about 450 storey volumes from a real hand-made model) instead of three small blocks.
 
 ### Fixed
 - nbAF's building list shows the dot between a building's volume count and its clashes ("4 vol. · 1 clash"), instead of a gap.
