@@ -9,6 +9,9 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 - nbGFA and nbAF each have an eye in their window header. When both are open, only one shows its colours in the viewports, so they don't mix: the one opened last. Click a closed eye to switch, or the open eye to hide them.
 - nbAF's depth dimensions are white with a thin dark edge, so they read on the blue areas and on any background.
 
+### Fixed
+- nbAF's building list shows the dot between a building's volume count and its clashes ("4 vol. · 1 clash"), instead of a gap.
+
 ## [0.4.0-beta.1] - 2026-11-24
 
 ### Added
