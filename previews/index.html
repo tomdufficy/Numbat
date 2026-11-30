@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numbat preview</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; background: #2d2b28; }
+    #frame { position: relative; overflow: hidden; }
+    #frame > * { position: absolute; left: 0; top: 0; }
+  </style>
+  <script type="importmap">{ "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "polygon-clipping": "/node_modules/polygon-clipping/dist/polygon-clipping.esm.js",
+    "splaytree": "/node_modules/splaytree/dist/splaytree.js",
+    "robust-predicates": "/node_modules/robust-predicates/index.js"
+  } }</script>
+</head>
+<body>
+  <div id="frame"><canvas id="c"></canvas><div id="ui"></div></div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
