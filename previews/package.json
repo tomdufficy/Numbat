@@ -1,0 +1,15 @@
+{
+  "name": "numbat-previews",
+  "private": true,
+  "description": "Animated README previews of Numbat's tools, drawn with three.js and rendered headless to WebP and GIF.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "serve": "node render.mjs --serve"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1",
+    "polygon-clipping": "0.15.7",
+    "three": "0.170.0"
+  }
+}

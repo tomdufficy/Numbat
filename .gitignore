@@ -34,3 +34,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.ai~
+
+# previews: dependencies and intermediate frames
+previews/node_modules/
+previews/.frames/

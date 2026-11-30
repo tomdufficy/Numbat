@@ -29,6 +29,10 @@ In Rhino, open the **Package Manager**, tick **Include pre-releases**, search fo
 
 Tracks gross floor area while you model. Model each storey as one closed box and give it a use (Residential, Office, ..., or Unassigned while you decide). A floating window shows each use's GFA and share of the total, flags uses outside their limits (% or m²) with the numbers on hover, and warns when the total is off its target. GFA is reported in m².
 
+<p align="center">
+  <img src="assets/demos/nbGFA.webp" width="900" alt="nbGFA: selecting buildings and clicking a use assigns them; Office goes over its 40% limit until its set-back storeys move to Residential">
+</p>
+
 The full guide is in [docs/nbGFA.md](docs/nbGFA.md), and in Rhino behind the window's **?** button.
 
 Everything is done from the window. These helper commands are for macros and keyboard users. They don't appear as you type, but work when typed in full:
@@ -43,6 +47,10 @@ Everything is done from the window. These helper commands are for macros and key
 ## nbAF
 
 Draws the Abstandsflächen of a massing model: the areas in front of outer walls that German building codes require to be kept free. Model buildings the same way as for nbGFA (one closed box per storey, stacked; a pitched roof can be its own volume), and add them in the nbAF window. nbAF shows one Abstandsfläche per building face (stepped walls joined, as the Hamburg FAQ asks) as a live preview, checks every building against every other, and numbers and lists the clashes, explaining each one: overlapping areas, areas reaching into another building, and areas reaching another building's plot.
+
+<p align="center">
+  <img src="assets/demos/nbAF.webp" width="900" alt="nbAF: adding four buildings shows two clashes in the window and the model; deleting two set-back storeys clears them">
+</p>
 
 - **Rules:** Hamburg, HBauO § 6 (2025 text). Depth 0.4 H, at least 2.50 m (0.2 H in GE/GI). Roofs under 70° add a third of their height to H, steeper roofs all of it, and gable walls count up to the ridge. Every value can be changed in the window, for example when a Bebauungsplan sets other depths, and is saved in the file.
 - **Roads:** add road centre lines and nbAF flags Abstandsflächen reaching past a road's middle (§ 6 Abs. 2).
@@ -69,11 +77,19 @@ Everything is done from the window. These helper commands are for macros and key
 
 Finds words or phrases, such as your company's or a client's name and city (separate several with commas), everywhere a Rhino file keeps text, and replaces them before you share the file. It looks in layer names, blocks (including everything inside nested blocks), object names, hyperlinks and user text, text and dimensions, groups, document user text and notes, named views, CPlanes, positions, layer states and layouts, linetypes, hatch and dimension styles, materials, and reports file paths. You review every place it was found, untick what should stay, and choose a random code (1 to 8 characters), a random word, your own text or nothing as the replacement. Random codes and words can stay the same everywhere or differ in every place, like code words. All changes are one undo step, and the list can be saved as a report.
 
+<p align="center">
+  <img src="assets/demos/nbAnon.webp" width="900" alt="nbAnon: finding ACME and Odense in eight places, unticking one, and anonymising the rest; the names in the model change">
+</p>
+
 The guide is in [docs/nbAnon.md](docs/nbAnon.md), and in Rhino behind the window's **?** button (or `nbAnonHelp`).
 
 ## nbTextureShuffle
 
 Breaks up obviously repeating textures such as brick, stone or timber cladding. Select surfaces, polysurfaces, meshes or SubDs, open the window and click **Shuffle** as often as you like. Each click moves their box mapping by a new random amount and is one undo step.
+
+<p align="center">
+  <img src="assets/demos/nbTextureShuffle.webp" width="900" alt="nbTextureShuffle: timber boards that all show the same grain and knots are shuffled until each looks like a different piece of wood">
+</p>
 
 - **Repeat X / Y / Z**: the size of one texture repeat. Changing it resizes the selection's mapping straight away.
 - **Align to**: World keeps neighbouring objects continuous; Object follows each object's largest flat face.
