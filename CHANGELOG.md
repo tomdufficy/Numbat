@@ -4,6 +4,9 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- nbPaper: draws a rectangle the size of a paper sheet at a drawing scale (A0 to A4 or a custom size, portrait or landscape, at 1:200, 1:1000 or any 1:N) on your 1:1 plan, so you can see what fits on the sheet. Pick the sheet in a popup that shows its size in the model, then click the sheet's centre while it follows the mouse; Rotate turns it. Esc while placing takes you back to the popup. The outline goes on an `nbPaper` layer, with an optional label such as "A1 landscape · 1:200".
+
 ### Changed
 - nbGFA draws each volume in its use's colour while its window is open, in every display mode (Arctic and Rendered too), instead of changing the volumes' object colours. Volumes coloured by an earlier version keep that colour until they are assigned again.
 - nbGFA and nbAF each have an eye in their window header. When both are open, only one shows its colours in the viewports, so they don't mix: the one opened last. Click a closed eye to switch, or the open eye to hide them.

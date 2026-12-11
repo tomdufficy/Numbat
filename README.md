@@ -18,6 +18,7 @@ Architectural modelling and analysis tools for Rhino 8. Every command starts wit
 | [`nbHandrail`](#nbhandrail) | Configurable handrails with rails, posts, infill and panels. |
 | [`nbPavementPlacer`](#nbpavementplacer) | Arrays a paving module along curves. |
 | [`nbRandomColour`](#nbrandomcolour) | Randomises layer colours. |
+| [`nbPaper`](#nbpaper) | Draws the outline of a paper sheet (A0–A4 or custom) at a drawing scale, to see what fits on it. |
 
 ## Installation
 
@@ -118,6 +119,17 @@ Arrays a paving module along curves, with options for rows, gaps, rotation, scal
 ## nbRandomColour
 
 Randomises layer colours, either per layer or per top-level layer group, with lighter shades for the layers nested inside.
+
+## nbPaper
+
+Draws a rectangle the size of a paper sheet at a drawing scale, for example A1 at 1:200, on a 1:1 plan, so you can see what fits on the sheet.
+
+- Choose **Sheet** (A0 to A4, or a custom size in mm on paper), **Orientation** and **Scale** (pick one or type any 1:N). The popup shows the sheet's size in the model's units as you change them.
+- Click **Place**, then click the sheet's centre. The sheet follows the mouse on the active construction plane. **Rotate** turns it by an angle or along two points you pick.
+- Esc while placing takes you back to the popup with your choices kept; Cancel or Esc in the popup ends the command.
+- The outline goes on a layer named `nbPaper`, named after the sheet ("A1 landscape · 1:200"). **Add a label** also writes that text in the sheet's lower right corner, 5 mm high on paper, grouped with the outline.
+
+For macros, `-nbPaper` asks for the centre on the command line, with the sheet, orientation, scale and label as options.
 
 ## Commands in rework
 
