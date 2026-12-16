@@ -164,7 +164,7 @@ Walls that are almost flat (within 5 mm) count as flat, and walls of one buildin
 - nbAFAddRoad: picks curves to use as road centre lines.
 - nbAFBake: bakes the current result to the nbAF layers.
 - nbAFClear: deletes everything nbAF baked.
-- nbAFSources: lists the legal texts and opens the saved copy or the live page.
+- nbAFSources: lists the legal texts with links and opens one online.
 - nbAFDemo: adds an example district of about 450 storey volumes on an "nbAF demo" layer, so you can try nbAF straight away. It comes from a real hand-made model and keeps its small modelling gaps, so it also shows the model check at work. The volumes aren't added to nbAF: open the nbAF window, select them and click Add, as with your own model. It has no plots. Running it again replaces them.
 - nbAFHelp: shows this guide. You can also open it with the ? button in the window, or press F1 there.
 

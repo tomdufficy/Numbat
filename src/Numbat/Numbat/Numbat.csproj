@@ -34,12 +34,6 @@
     <EmbeddedResource Include="Commands\Demo\DemoSite.txt" LogicalName="Numbat.Demo.DemoSite.txt" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Saved copies of the legal texts behind nbAF's rules (see docs/sources/README.md), shipped next to the
-         plug-in so nbAF can open them offline. -->
-    <None Include="..\..\..\docs\sources\*.pdf" Link="sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
   <!--
     Preview commands (Commands/Preview/) are being reworked. They are compiled into Debug builds only, so they can be
     developed and tested in Rhino but never reach a Release build, the Yak package or users. To release a command,
