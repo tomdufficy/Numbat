@@ -172,6 +172,24 @@ export function textbox(x, y, w, value, { placeholder = '', caret = false, focus
   return h;
 }
 
+/**
+ * A native number box (Eto NumericStepper on Windows), `h` high: white, outlined, the value on the left and the
+ * up/down arrows on the right. `pressed`: 'up' | 'down' shows that arrow held.
+ */
+export function stepper(x, y, w, value, { h = 20, pressed = null } = {}) {
+  const aw = 15, ax = x + w - aw - 1, half = (h - 2) / 2;
+  let s = rect(x, y, w, h, { fill: '#fff', stroke: C.outline, r: 2 });
+  s += textMiddle(x + 5, y, h, value, F.body, C.text, { maxW: w - aw - 10 });
+  s += rect(ax - 1, y + 1, 1, h - 2, { fill: C.border });
+  for (const [dir, top] of [['up', y + 1], ['down', y + 1 + half]]) {
+    if (pressed === dir) s += rect(ax, top, aw, half, { fill: C.border });
+    const mid = top + half / 2, cx = ax + aw / 2;
+    const d = dir === 'up' ? `M${cx - 3} ${mid + 1.5}L${cx} ${mid - 1.5}L${cx + 3} ${mid + 1.5}Z` : `M${cx - 3} ${mid - 1.5}L${cx} ${mid + 1.5}L${cx + 3} ${mid - 1.5}Z`;
+    s += `<svg style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1"><path d="${d}" fill="${C.text2}"/></svg>`;
+  }
+  return s;
+}
+
 /** A grid tick box, 13 px. */
 export function checkbox(x, y, on, disabled = false) {
   if (disabled) return '';

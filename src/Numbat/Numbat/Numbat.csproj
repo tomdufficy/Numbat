@@ -32,6 +32,9 @@
     <EmbeddedResource Include="..\..\..\docs\nbAnon.md" LogicalName="Numbat.Docs.nbAnon.md" />
     <!-- The demo site of every demo command: plain coordinates (see the file's header), built into Rhino geometry by DemoSite. -->
     <EmbeddedResource Include="Commands\Demo\DemoSite.txt" LogicalName="Numbat.Demo.DemoSite.txt" />
+    <!-- nbHandrail's guide and its style picker drawings (rendered by previews/thumbs.mjs). -->
+    <EmbeddedResource Include="..\..\..\docs\nbHandrail.md" LogicalName="Numbat.Docs.nbHandrail.md" />
+    <EmbeddedResource Include="Commands\Modelling\NumbatHandrail\Thumbnails\*.png" LogicalName="Numbat.Handrail.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

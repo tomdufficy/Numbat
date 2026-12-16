@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numbat thumbnails</title>
+  <link rel="icon" href="data:,">
+  <!--
+    Still thumbnails of nbHandrail's styles (scenes/_handrailModels.js). thumbs.mjs calls window.thumb(style, theme)
+    for each PNG. Opened in a browser (npm run serve, then /thumbs.html), it shows every thumbnail on the style
+    picker's tile colours, at full size and at the size the window shows them.
+  -->
+  <style>
+    body { margin: 16px; font: 12px Arial, sans-serif; background: #fff; color: #2d2b28; }
+    .row { display: flex; gap: 8px; margin: 0 0 8px; align-items: center; }
+    .tile { border-radius: 6px; padding: 4px; line-height: 0; }
+    .small img { width: 146px; } /* 112 design px at 130 % interface size */
+    h2 { font-size: 13px; margin: 16px 0 6px; }
+  </style>
+  <script type="importmap">{ "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/"
+  } }</script>
+</head>
+<body>
+  <div id="sheet"></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { HANDRAIL_STYLES, HEIGHT, handrailLook, buildHandrail, inkHandrail, contactShadow } from './scenes/_handrailModels.js';
+
+    // The picker shows a thumbnail at 112 × 68 design px; the PNG is 3× that, drawn here at twice its size
+    // (SUPER) and scaled down, for clean edges.
+    const SIZE = { width: 336, height: 204 }, SUPER = 2;
+    // One camera and one run for every style, so the grid reads as one set: a parallel view from the front
+    // left, slightly above, of a 2-bay run 2400 mm long.
+    const RUN = 2400;
+    const VIEW = { azimuth: -36, elevation: 16, margin: 0.04 };
+
+    const canvas = document.createElement('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(SUPER);
+    renderer.setSize(SIZE.width, SIZE.height, false);
+    renderer.setClearColor(0x000000, 0);
+
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
+    {
+      // Look at the run's centre, then fit the box around every style (posts, rails, channel) into the frame.
+      const a = THREE.MathUtils.degToRad(VIEW.azimuth), e = THREE.MathUtils.degToRad(VIEW.elevation);
+      const c = new THREE.Vector3(RUN / 2, HEIGHT / 2, 0), d = 8000;
+      camera.position.set(c.x + d * Math.cos(e) * Math.sin(a), c.y + d * Math.sin(e), c.z + d * Math.cos(e) * Math.cos(a));
+      camera.lookAt(c);
+      camera.updateMatrixWorld();
+      const inv = camera.matrixWorldInverse, box = new THREE.Box3();
+      for (const x of [0, RUN]) for (const y of [0, HEIGHT]) for (const z of [-35, 35]) {
+        box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(inv));
+      }
+      const w = box.max.x - box.min.x, h = box.max.y - box.min.y, aspect = SIZE.width / SIZE.height;
+      const half = Math.max(w / 2, h / 2 * aspect) * (1 + 2 * VIEW.margin);
+      const mx = (box.min.x + box.max.x) / 2, my = (box.min.y + box.max.y) / 2;
+      Object.assign(camera, { left: mx - half, right: mx + half, top: my + half / aspect, bottom: my - half / aspect });
+      camera.updateProjectionMatrix();
+    }
+
+    const out = document.createElement('canvas');
+    out.width = SIZE.width; out.height = SIZE.height;
+
+    /** Renders one thumbnail and returns it as a PNG data URL. */
+    window.thumb = (style, theme) => {
+      const look = handrailLook(theme);
+      const scene = new THREE.Scene();
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c6, look.lights.hemi));
+      const sun = new THREE.DirectionalLight(0xffffff, look.lights.sun);
+      sun.position.set(-60, 120, 80);
+      scene.add(sun);
+      scene.add(contactShadow(RUN, look));
+      const rail = buildHandrail(style, { length: RUN, look });
+      inkHandrail(rail, camera, look, SIZE);
+      scene.add(rail);
+      renderer.render(scene, camera);
+
+      const g = out.getContext('2d');
+      g.clearRect(0, 0, out.width, out.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(canvas, 0, 0, out.width, out.height);
+      scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
+      return out.toDataURL('image/png');
+    };
+    window.thumbStyles = HANDRAIL_STYLES;
+
+    // In a browser: every thumbnail on the picker's tiles (normal, hover, selected) per theme.
+    if (!new URLSearchParams(location.search).has('capture')) {
+      const tiles = { light: ['#F1F1F0', '#FAFAFA', '#F3EBDF'], dark: ['#303030', '#262626', '#3A2E24'] };
+      const sheet = document.getElementById('sheet');
+      for (const [theme, colours] of Object.entries(tiles)) {
+        for (const small of [false, true]) {
+          sheet.insertAdjacentHTML('beforeend', `<h2>${theme}${small ? ' · as shown (146 px)' : ' · 336 × 204'}</h2>`);
+          for (const bg of colours) {
+            const row = document.createElement('div');
+            row.className = 'row' + (small ? ' small' : '');
+            for (const s of HANDRAIL_STYLES) {
+              row.insertAdjacentHTML('beforeend', `<div class="tile" style="background:${bg}"><img src="${window.thumb(s, theme)}"></div>`);
+            }
+            sheet.append(row);
+          }
+        }
+      }
+    }
+    window.ready = true;
+  </script>
+</body>
+</html>

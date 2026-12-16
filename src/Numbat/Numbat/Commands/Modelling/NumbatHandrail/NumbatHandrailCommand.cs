@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Numbat.UI;
 using Rhino;
 using Rhino.Commands;
+using Rhino.DocObjects;
 using Rhino.Geometry;
 using Rhino.Input;
 using Rhino.Input.Custom;
@@ -9,298 +12,273 @@ using Rhino.UI;
 
 namespace Numbat.Commands.Modelling.NumbatHandrail
 {
+    /// <summary>
+    /// nbHandrail: a handrail along a flat path. The window opens straight away and leads through the steps: the path
+    /// (Select curves or Draw), the style, then the options; Enter bakes. Lines or polylines selected beforehand are used
+    /// as the path; a baked handrail selected beforehand opens for editing. Scripted (-nbHandrail): the path and the style
+    /// on the command line, baked with that style's saved settings.
+    /// </summary>
     public class NumbatHandrailCommand : Command
     {
-        public static NumbatHandrailCommand Instance { get; private set; }
-
-        private HandrailDialog _dialog;
-        private HandrailPreviewConduit _conduit;
-        private RhinoDoc _activeDoc;
-        private List<Curve> _handrailRuns;
-        private HandrailSettings _settings;
-
-        public NumbatHandrailCommand()
-        {
-            Instance = this;
-        }
-
         public override string EnglishName => "nbHandrail";
 
         protected override Result RunCommand(RhinoDoc doc, RunMode mode)
         {
-            if (_dialog != null)
+            HandrailPath path = null;
+            RhinoObject editing = null;
+            if (mode == RunMode.Scripted)
             {
-                _dialog.Focus();
-                return Result.Success;
+                Result got = GetPath(doc, true, out path, out editing);
+                if (got != Result.Success) return got;
+            }
+            else
+            {
+                // Interactive: only what is already selected; otherwise the window asks for the path.
+                List<RhinoObject> selected = doc.Objects.GetSelectedObjects(false, false).ToList();
+                if (selected.Count > 0 && FromObjects(doc, selected, true, out path, out editing)) doc.Objects.UnselectAll();
             }
 
-            var pathResult = GetHandrailRuns(doc, out var handrailRuns, out var groundZ);
-            if (pathResult != Result.Success)
-                return pathResult;
-
-            _activeDoc = doc;
-            _handrailRuns = handrailRuns;
-            _settings = HandrailSettings.Load(Settings);
-            _settings.GroundZ = groundZ;
-
-            _conduit = new HandrailPreviewConduit
+            HandrailSettings settings;
+            if (editing != null && HandrailBake.TryRead(doc, editing, out HandrailSettings stored, out HandrailPath storedPath))
             {
-                Enabled = true
-            };
+                settings = stored;
+                path = storedPath;
+            }
+            else
+            {
+                editing = null;
+                settings = HandrailSettings.Load(HandrailSettings.LastStyle);
+            }
+            if (mode == RunMode.Scripted && (path == null || path.IsEmpty)) return Result.Cancel;
 
-            UpdatePreview();
+            if (mode == RunMode.Scripted) return Scripted(doc, path, settings, editing);
 
-            _dialog = new HandrailDialog(_settings);
-            _dialog.HeightChanged += OnHeightChanged;
-            _dialog.TopRailChanged += OnTopRailChanged;
-            _dialog.BottomRailChanged += OnBottomRailChanged;
-            _dialog.BaysChanged += OnBaysChanged;
-            _dialog.TabsChanged += OnTabsChanged;
-            _dialog.InfillChanged += OnInfillChanged;
-            _dialog.PreviewChanged += OnPreviewChanged;
-            _dialog.ResetDefaultsRequested += OnResetDefaultsRequested;
-            _dialog.Closed += OnDialogClosed;
-            _dialog.Show(_activeDoc);
+            Display.Load();
+            var window = new HandrailWindow(doc, path, settings, editing != null,
+                () => PickPoints(doc, out HandrailPath p) == Result.Success ? p : null,
+                () => SelectObjects(doc, false, out HandrailPath p, out _) == Result.Success ? p : null);
+            bool ok;
+            try
+            {
+                ok = window.ShowSemiModal(doc, RhinoEtoApp.MainWindow);
+            }
+            finally
+            {
+                window.ClearPreview();
+            }
+            if (!ok) return Result.Cancel;
+            return Bake(doc, window.Geometry, window.Settings, window.Path, editing);
+        }
 
+        private static Result Bake(RhinoDoc doc, HandrailGeometry geometry, HandrailSettings settings, HandrailPath path, RhinoObject replacing)
+        {
+            if (geometry == null || geometry.IsEmpty)
+            {
+                RhinoApp.WriteLine($"{HandrailInfo.Name}: nothing to bake.");
+                return Result.Nothing;
+            }
+            int layer = replacing != null ? replacing.Attributes.LayerIndex : -1;
+            Guid id = HandrailBake.Add(doc, geometry, settings, path, layer);
+            if (id == Guid.Empty)
+            {
+                RhinoApp.WriteLine($"{HandrailInfo.Name}: the handrail could not be added to the model.");
+                return Result.Failure;
+            }
+            if (replacing != null) HandrailBake.Remove(doc, replacing);
+            // The new handrail is left unselected: selected, it would open for editing the next time nbHandrail runs,
+            // when the user most likely wants another new one.
+            doc.Objects.UnselectAll();
+            doc.Views.Redraw();
+            string style = HandrailStyles.Of(settings.Style).Name;
+            RhinoApp.WriteLine($"{HandrailInfo.Name}: {(replacing != null ? "updated" : "added")} a {style} handrail, " +
+                               $"{geometry.Posts} posts, {geometry.Bays} bays. Select it and run {HandrailInfo.Name} again to change it.");
+            foreach (string note in geometry.Notes) RhinoApp.WriteLine($"  {note}.");
             return Result.Success;
         }
 
-        private void OnHeightChanged(object sender, EventArgs e)
+        // ---- scripted -----------------------------------------------------------------------------------
+
+        private static Result Scripted(RhinoDoc doc, HandrailPath path, HandrailSettings settings, RhinoObject editing)
         {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.Height = _dialog.HeightStepper.Value;
-            UpdatePreview();
-        }
-
-        private void OnTopRailChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.TopRailStyleIndex = _dialog.TopRailStyleDropDown.SelectedIndex;
-            _settings.BoxRailDepth = _dialog.BoxRailDepthStepper.Value;
-            _settings.BoxRailHeight = _dialog.BoxRailHeightStepper.Value;
-            _settings.TopRailDiameter = _dialog.TopRailDiameterStepper.Value;
-            UpdatePreview();
-        }
-
-        private void OnBottomRailChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.BottomRailModeIndex = _dialog.BottomRailModeDropDown.SelectedIndex;
-            _settings.BottomRailHeight = _dialog.BottomRailHeightStepper.Value;
-            _settings.SupportFeet =
-                _settings.BottomRailModeIndex == 2 &&
-                _settings.BottomRailHeight > RhinoMath.ZeroTolerance &&
-                _dialog.SupportFeetCheckBox.Checked == true;
-
-            UpdatePreview();
-        }
-
-        private void OnBaysChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.BayLayoutIndex = _dialog.BayLayoutDropDown.SelectedIndex;
-            _settings.MaxBayLength = _dialog.MaxBayLengthStepper.Value;
-            UpdatePreview();
-        }
-
-        private void OnTabsChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.Tabs = _dialog.TabsCheckBox.Checked == true;
-            _settings.TabLength = _dialog.TabLengthStepper.Value;
-            UpdatePreview();
-        }
-
-        private void OnInfillChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.InfillStyleIndex = _dialog.InfillStyleDropDown.SelectedIndex;
-            _settings.InfillWidth = _dialog.InfillWidthStepper.Value;
-            _settings.InfillDepth = _dialog.InfillDepthStepper.Value;
-            _settings.MaxInfillSpacing = _dialog.MaxInfillSpacingStepper.Value;
-            _settings.ZigZagDiameter = _dialog.ZigZagDiameterStepper.Value;
-            _settings.ZigZagBayLength = _dialog.ZigZagBayLengthStepper.Value;
-            _settings.PanelGap = _dialog.PanelGapStepper.Value;
-            _settings.PanelFrameWidth = _dialog.PanelFrameSizeStepper.Value;
-            _settings.PanelFrameDepth = _dialog.PanelFrameSizeStepper.Value;
-            _settings.PanelSheetThickness = _dialog.PanelSheetThicknessStepper.Value;
-            _settings.PanelTopGap = _dialog.PanelTopGapStepper.Value;
-            _settings.PanelBottomGap = _dialog.PanelBottomGapStepper.Value;
-            _settings.PanelFrameConstructionIndex = _dialog.PanelFrameConstructionDropDown.SelectedIndex;
-            UpdatePreview();
-        }
-
-        private void OnPreviewChanged(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            _settings.PreviewDims = _dialog.PreviewDimensionsCheckBox.Checked == true;
-            UpdatePreview();
-        }
-
-        private void OnResetDefaultsRequested(object sender, EventArgs e)
-        {
-            if (_dialog == null || _settings == null)
-                return;
-
-            var groundZ = _settings.GroundZ;
-            _settings = HandrailSettings.CreateDefaults();
-            _settings.GroundZ = groundZ;
-            _dialog.ApplySettings(_settings);
-            UpdatePreview();
-        }
-
-        private void OnDialogClosed(object sender, EventArgs e)
-        {
-            var accepted = _dialog != null && _dialog.Accepted;
-
-            if (accepted && _activeDoc != null && _handrailRuns != null && _settings != null)
+            string[] names = HandrailStyles.All.Select(i => i.Style.ToString()).ToArray();
+            var go = new GetOption();
+            go.SetCommandPrompt("Handrail style. Press Enter to bake");
+            go.AcceptNothing(true);
+            while (true)
             {
-                var finalGeometry = HandrailGenerator.CreateHandrailGeometry(
-                    _handrailRuns,
-                    _settings,
-                    _activeDoc.ModelAbsoluteTolerance
-                );
-
-                HandrailGenerator.AddGeometryToDocument(_activeDoc, finalGeometry, _settings);
-                _settings.Save(Settings);
-                RhinoApp.WriteLine("nbHandrail created.");
-                RhinoApp.WriteLine($"Height: {_settings.Height}");
+                go.ClearCommandOptions();
+                int styleOpt = go.AddOptionList("Style", names, Array.IndexOf(names, settings.Style.ToString()));
+                var height = new OptionDouble(settings.Height * HandrailSettings.MmToModel(doc), true, 0);
+                go.AddOptionDouble("Height", ref height);
+                GetResult r = go.Get();
+                if (r == GetResult.Nothing) break;
+                if (r != GetResult.Option) return Result.Cancel;
+                if (go.Option().Index == styleOpt)
+                {
+                    HandrailStyles.TryParse(names[go.Option().CurrentListOptionIndex], out HandrailStyle style);
+                    settings = HandrailSettings.Load(style);
+                }
+                else
+                {
+                    settings.Height = height.CurrentValue / HandrailSettings.MmToModel(doc);
+                }
             }
-
-            CleanupPreview();
+            settings.ShowDimensions = false;
+            settings.Clamp();
+            HandrailGeometry geometry = HandrailBuilder.Build(path, settings, HandrailSettings.MmToModel(doc), doc.ModelAbsoluteTolerance, "");
+            return Bake(doc, geometry, settings, path, editing);
         }
 
-        private void UpdatePreview()
+        // ---- the path -----------------------------------------------------------------------------------
+
+        /// <summary>
+        /// The path from the selection if it holds usable polylines or a handrail, otherwise from the user: click
+        /// corners, or choose Select to pick polylines (or a handrail to edit) in the model.
+        /// </summary>
+        private static Result GetPath(RhinoDoc doc, bool allowHandrail, out HandrailPath path, out RhinoObject handrail)
         {
-            if (_activeDoc == null || _handrailRuns == null || _settings == null || _conduit == null)
-                return;
-
-            var previewGeometry = HandrailGenerator.CreateHandrailGeometry(
-                _handrailRuns,
-                _settings,
-                _activeDoc.ModelAbsoluteTolerance
-            );
-
-            _conduit.PreviewBreps = previewGeometry.AllBreps();
-            _conduit.PreviewLabels = previewGeometry.PreviewLabels;
-            _conduit.PreviewLines = previewGeometry.PreviewLines;
-            _activeDoc.Views.Redraw();
-        }
-
-        private void CleanupPreview()
-        {
-            if (_dialog != null)
+            path = null;
+            handrail = null;
+            List<RhinoObject> selected = doc.Objects.GetSelectedObjects(false, false).ToList();
+            if (selected.Count > 0 && FromObjects(doc, selected, allowHandrail, out path, out handrail))
             {
-                _dialog.HeightChanged -= OnHeightChanged;
-                _dialog.TopRailChanged -= OnTopRailChanged;
-                _dialog.BottomRailChanged -= OnBottomRailChanged;
-                _dialog.BaysChanged -= OnBaysChanged;
-                _dialog.TabsChanged -= OnTabsChanged;
-                _dialog.InfillChanged -= OnInfillChanged;
-                _dialog.PreviewChanged -= OnPreviewChanged;
-                _dialog.ResetDefaultsRequested -= OnResetDefaultsRequested;
-                _dialog.Closed -= OnDialogClosed;
-            }
-
-            if (_conduit != null)
-                _conduit.Enabled = false;
-
-            if (_activeDoc != null)
-                _activeDoc.Views.Redraw();
-
-            _dialog = null;
-            _conduit = null;
-            _activeDoc = null;
-            _handrailRuns = null;
-            _settings = null;
-        }
-
-        private static Result GetHandrailRuns(RhinoDoc doc, out List<Curve> runs, out double groundZ)
-        {
-            runs = new List<Curve>();
-            groundZ = 0.0;
-
-            var firstPointGetter = new GetPoint();
-            firstPointGetter.SetCommandPrompt("Pick handrail start point. Press Enter for default 5000 mm railing");
-            firstPointGetter.AcceptNothing(true);
-
-            var firstResult = firstPointGetter.Get();
-
-            if (firstResult == GetResult.Nothing)
-            {
-                runs.Add(new LineCurve(
-                    new Point3d(0.0, 0.0, 0.0),
-                    new Point3d(5000.0, 0.0, 0.0)
-                ));
-
+                doc.Objects.UnselectAll();
                 return Result.Success;
             }
+            RhinoObject picked = null;
+            Result result = PickPoints(doc, out path, allowHandrail, h => picked = h);
+            handrail = picked;
+            return result;
+        }
 
-            if (firstPointGetter.CommandResult() != Result.Success)
-                return firstPointGetter.CommandResult();
+        private static Result PickPoints(RhinoDoc doc, out HandrailPath path) => PickPoints(doc, out path, false, null);
 
-            var points = new List<Point3d> { firstPointGetter.Point() };
-            groundZ = points[0].Z;
-            var previewGroundZ = groundZ;
+        /// <summary>
+        /// Click the handrail's corners; Enter finishes, Close goes back to the start, Undo removes the last point.
+        /// On the command line (-nbHandrail) the first prompt also offers Select, to use polylines from the model instead.
+        /// </summary>
+        private static Result PickPoints(RhinoDoc doc, out HandrailPath path, bool allowHandrail, Action<RhinoObject> editHandrail)
+        {
+            path = null;
+            var points = new List<Point3d>();
+            double tol = doc.ModelAbsoluteTolerance;
+            System.Drawing.Color ink = System.Drawing.Color.FromArgb(Kit.Sequential[3].Rb, Kit.Sequential[3].Gb, Kit.Sequential[3].Bb);
+            bool closed = false;
 
             while (true)
             {
-                var pointGetter = new GetPoint();
-                pointGetter.SetCommandPrompt("Pick next handrail point. Press Enter to finish");
-                pointGetter.SetBasePoint(points[points.Count - 1], true);
-                pointGetter.DrawLineFromPoint(points[points.Count - 1], true);
-                pointGetter.Constrain(new Plane(new Point3d(0.0, 0.0, groundZ), Vector3d.ZAxis), false);
-                pointGetter.AcceptNothing(points.Count >= 2);
-                pointGetter.DynamicDraw += (sender, e) =>
+                var gp = new GetPoint();
+                int select = -1, undo = -1, close = -1;
+                if (points.Count == 0)
                 {
-                    var previewColor = System.Drawing.Color.FromArgb(246, 217, 245);
-
-                    for (var i = 0; i < points.Count - 1; i++)
-                        e.Display.DrawLine(points[i], points[i + 1], previewColor, 2);
-
-                    var currentPoint = e.CurrentPoint;
-                    currentPoint.Z = previewGroundZ;
-                    e.Display.DrawLine(points[points.Count - 1], currentPoint, previewColor, 2);
-                };
-
-                var result = pointGetter.Get();
-
-                if (result == GetResult.Nothing)
-                    break;
-
-                if (pointGetter.CommandResult() != Result.Success)
-                    return pointGetter.CommandResult();
-
-                var pickedPoint = pointGetter.Point();
-                pickedPoint.Z = groundZ;
-
-                if (pickedPoint.DistanceTo(points[points.Count - 1]) <= doc.ModelAbsoluteTolerance)
+                    gp.SetCommandPrompt(editHandrail != null
+                        ? "Start of the handrail, or Select polylines or a handrail to change"
+                        : "Start of the handrail");
+                    if (editHandrail != null) select = gp.AddOption("Select");
+                }
+                else
                 {
-                    RhinoApp.WriteLine("The next handrail point must be different from the previous point.");
-                    continue;
+                    Point3d last = points[points.Count - 1];
+                    gp.SetCommandPrompt(points.Count < 2 ? "Next corner" : "Next corner. Press Enter to finish");
+                    gp.SetBasePoint(last, true);
+                    gp.DrawLineFromPoint(last, true);
+                    gp.Constrain(new Plane(new Point3d(0, 0, points[0].Z), Vector3d.ZAxis), false);
+                    gp.AcceptNothing(points.Count >= 2);
+                    undo = gp.AddOption("Undo");
+                    if (points.Count >= 3) close = gp.AddOption("Close");
+                    List<Point3d> drawn = points;
+                    gp.DynamicDraw += (s, e) =>
+                    {
+                        for (int i = 0; i < drawn.Count - 1; i++) e.Display.DrawLine(drawn[i], drawn[i + 1], ink, 2);
+                    };
                 }
 
-                points.Add(pickedPoint);
+                GetResult r = gp.Get();
+                if (r == GetResult.Nothing) break;
+                if (r == GetResult.Option)
+                {
+                    int index = gp.Option().Index;
+                    if (index == select)
+                    {
+                        Result sel = SelectObjects(doc, allowHandrail, out path, out RhinoObject handrail);
+                        if (sel == Result.Success && handrail != null) editHandrail?.Invoke(handrail);
+                        return sel;
+                    }
+                    if (index == undo) points.RemoveAt(points.Count - 1);
+                    if (index == close)
+                    {
+                        closed = true;
+                        break;
+                    }
+                    continue;
+                }
+                if (r != GetResult.Point) return Result.Cancel;
+                Point3d p = gp.Point();
+                if (points.Count > 0) p.Z = points[0].Z;
+                if (points.Count > 0 && p.DistanceTo(points[points.Count - 1]) <= tol)
+                {
+                    RhinoApp.WriteLine("That point is the same as the last one.");
+                    continue;
+                }
+                points.Add(p);
             }
 
-            for (var i = 0; i < points.Count - 1; i++)
-                runs.Add(new LineCurve(points[i], points[i + 1]));
+            HandrailRun run = HandrailPath.FromPoints(points, closed, tol);
+            if (run == null) return Result.Cancel;
+            path = new HandrailPath(new[] { run });
+            return Result.Success;
+        }
 
-            return runs.Count > 0 ? Result.Success : Result.Cancel;
+        /// <summary>Select flat lines or polylines (each a run) or, when allowed, one baked handrail to change.</summary>
+        private static Result SelectObjects(RhinoDoc doc, bool allowHandrail, out HandrailPath path, out RhinoObject handrail)
+        {
+            path = null;
+            handrail = null;
+            double tol = doc.ModelAbsoluteTolerance;
+            var go = new GetObject();
+            go.SetCommandPrompt(allowHandrail ? "Select flat polylines, or a handrail to change" : "Select flat polylines");
+            go.GeometryFilter = ObjectType.Curve | (allowHandrail ? ObjectType.InstanceReference : ObjectType.None);
+            go.SetCustomGeometryFilter((obj, geometry, ci) =>
+                obj is InstanceObject ? allowHandrail && HandrailBake.IsHandrail(obj)
+                                      : HandrailPath.FromCurve(geometry as Curve, tol, out _) != null);
+            go.SubObjectSelect = false;
+            go.EnablePreSelect(false, true);
+            go.GetMultiple(1, 0);
+            if (go.CommandResult() != Result.Success) return go.CommandResult();
+            List<RhinoObject> objects = go.Objects().Select(o => o.Object()).Where(o => o != null).ToList();
+            if (!FromObjects(doc, objects, allowHandrail, out path, out handrail)) return Result.Cancel;
+            doc.Objects.UnselectAll();
+            return Result.Success;
+        }
+
+        /// <summary>
+        /// Runs from the objects' curves, or a handrail to edit (the first one, if allowed and found). Curves that
+        /// can't be handrail runs are reported and skipped.
+        /// </summary>
+        private static bool FromObjects(RhinoDoc doc, List<RhinoObject> objects, bool allowHandrail, out HandrailPath path, out RhinoObject handrail)
+        {
+            path = null;
+            handrail = allowHandrail ? objects.FirstOrDefault(HandrailBake.IsHandrail) : null;
+            if (handrail != null)
+            {
+                if (objects.Count > 1) RhinoApp.WriteLine($"{HandrailInfo.Name}: changing the selected handrail; the other selected objects are ignored.");
+                return true;
+            }
+            var runs = new List<HandrailRun>();
+            int curved = 0, sloped = 0;
+            foreach (RhinoObject o in objects)
+            {
+                if (!(o.Geometry is Curve curve)) continue;
+                HandrailRun run = HandrailPath.FromCurve(curve, doc.ModelAbsoluteTolerance, out HandrailPath.Problem problem);
+                if (run != null) runs.Add(run);
+                else if (problem == HandrailPath.Problem.NotStraight) curved++;
+                else if (problem == HandrailPath.Problem.NotFlat) sloped++;
+            }
+            if (curved > 0) RhinoApp.WriteLine($"{HandrailInfo.Name}: skipped {curved} curve(s) that aren't lines or polylines (curved handrails aren't supported yet).");
+            if (sloped > 0) RhinoApp.WriteLine($"{HandrailInfo.Name}: skipped {sloped} curve(s) that aren't flat (sloped handrails aren't supported yet).");
+            if (runs.Count == 0) return false;
+            path = new HandrailPath(runs);
+            return true;
         }
     }
 }

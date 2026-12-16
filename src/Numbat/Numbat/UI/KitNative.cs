@@ -42,6 +42,18 @@ namespace Numbat.UI
         /// <summary>Adds the next button from the right with a plain click action.</summary>
         public KitHeaderBar Add(KitIcon icon, string tip, Action click) => Add(icon, tip, (bar, p) => click());
 
+        /// <summary>
+        /// Changes a button's icon and tip, for toggles such as the preview eye. <paramref name="indexFromRight"/>
+        /// counts the buttons in the order they were added, 0 being the rightmost.
+        /// </summary>
+        public void SetIcon(int indexFromRight, KitIcon icon, string tip)
+        {
+            if (indexFromRight < 0 || indexFromRight >= _buttons.Count) return;
+            _buttons[indexFromRight].Icon = icon;
+            _buttons[indexFromRight].Tip = tip;
+            Invalidate();
+        }
+
         /// <summary>Re-reads the interface size (after the display options change).</summary>
         public void UpdateSize()
         {
@@ -309,6 +321,12 @@ namespace Numbat.UI
                 _toggle.Count = value;
                 _toggle.Invalidate();
             }
+        }
+
+        /// <summary>Opens or closes the section from code (a window guiding the user through steps); remembered like a click.</summary>
+        public void SetOpen(bool open)
+        {
+            if (open != IsOpen) Flip();
         }
 
         /// <summary>Opens or closes the section.</summary>

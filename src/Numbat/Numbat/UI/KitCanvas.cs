@@ -57,6 +57,7 @@ namespace Numbat.UI
                 Invalidate();
             };
             LostFocus += (s, e) => { _pressed = null; Invalidate(); };
+            EnabledChanged += (s, e) => Invalidate(); // a part drawn disabled must repaint when it is enabled again
         }
 
         /// <summary>
@@ -65,6 +66,12 @@ namespace Numbat.UI
         /// would never show. Small single controls keep the native tooltip, which can extend past their bounds.
         /// </summary>
         protected virtual bool DrawnTips => false;
+
+        /// <summary>
+        /// Enter clicks the focused target (true). False leaves Enter to the window, so a dialog's OK still works while
+        /// this part has focus; Space still clicks.
+        /// </summary>
+        protected virtual bool EnterClicks => true;
 
         /// <summary>Show the focus ring as soon as the part gets focus (true for single controls).</summary>
         protected virtual bool RingOnFocus => false;
@@ -270,6 +277,8 @@ namespace Numbat.UI
                 case Keys.End:
                     if (enabled.Count > 0) MoveFocus(enabled[enabled.Count - 1].Id, e);
                     break;
+                case Keys.Enter when !EnterClicks:
+                    break; // left to the dialog (its OK button)
                 case Keys.Space:
                 case Keys.Enter:
                     if (index >= 0)

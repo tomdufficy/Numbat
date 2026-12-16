@@ -15,7 +15,7 @@ Architectural modelling and analysis tools for Rhino 8. Every command starts wit
 | [`nbAF`](#nbaf) | Live Abstandsflächen (setback areas, HBauO § 6) with clash checks against neighbours and plots. |
 | [`nbAnon`](#nbanon) | Finds names (your company's, a client's) everywhere in a file and anonymises them. |
 | [`nbTextureShuffle`](#nbtextureshuffle) | Breaks up repeating textures by shuffling their mapping. |
-| [`nbHandrail`](#nbhandrail) | Configurable handrails with rails, posts, infill and panels. |
+| [`nbHandrail`](#nbhandrail) | Handrails in six styles along a path: pick a style, press Enter. |
 | [`nbPavementPlacer`](#nbpavementplacer) | Arrays a paving module along curves. |
 | [`nbRandomColour`](#nbrandomcolour) | Randomises layer colours. |
 
@@ -101,11 +101,19 @@ For macros, `-nbTextureShuffle` shuffles the selected objects once with the wind
 
 ## nbHandrail
 
-Builds a handrail along points you pick. Options include top and bottom rails, posts, vertical or zig-zag infill, framed panels, sheets, end tabs and support feet.
+Models a handrail along a flat path in seconds. The window opens straight away: select flat polylines or draw the path, pick one of six styles (Bars, Glass, Tube, Cable, Panel or Zig-zag) and press Enter. Every style starts from sensible dimensions; Options and Details expose the rest. Each style remembers its settings, Reset brings back the defaults, and presets save a configuration for all your files. The handrail is baked as one block (one undo step) that you can select and open again to change.
 
 <p align="center">
-  <img src="assets/demos/nbHandrail.gif" width="900" alt="nbHandrail: picking points and adjusting the handrail options">
+  <img src="assets/demos/nbHandrail.webp" width="900" alt="nbHandrail: drawing a path from the window, choosing a style from the large drawings, changing the height and baking">
 </p>
+
+The full guide is in [docs/nbHandrail.md](docs/nbHandrail.md), and in Rhino behind the window's **?** button.
+
+| Command | What it does |
+| --- | --- |
+| `nbHandrailDemo` | Adds one example handrail of each style, each showing something different (wall tabs, a closed loop, wall ends, a raised railing on feet). |
+
+For macros, `-nbHandrail` asks for the path and the style on the command line and bakes with that style's saved settings. Every point of the path gets a post; stairs, slopes and curves are not supported yet.
 
 ## nbPavementPlacer
 

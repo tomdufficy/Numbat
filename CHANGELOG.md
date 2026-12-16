@@ -4,7 +4,18 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- nbHandrailDemo: one example handrail of each style, each showing something different (a corner with wall tabs, a closed loop, wall ends, a raised railing on feet, two runs). Select one and run nbHandrail to change it.
+
 ### Changed
+- nbHandrail is rebuilt around a window that opens straight away and leads through three steps. Path: Select curves (flat lines or polylines) or Draw (click the corners); polylines selected beforehand are used at once, and a dashed stand-in railing shows the path. Style: six large 3D drawings, Bars, Glass, Tube, Cable, Panel or Zig-zag; the last one used is highlighted, so Enter bakes straight away. Clicking a style shrinks the drawings to a strip and opens Options and Details, which expose every dimension, with tips saying what each measures.
+  - Every point of the path gets a post; each straight stretch is split into equal bays no longer than the post spacing. Closed polylines go all the way round. Rails meet cleanly at corners.
+  - Ends: an end post, no end post (the rails run into a wall), or wall tabs (the end post set in from the wall with two tabs fixing it). Post base: posts on the floor, raised at the floor gap (optionally on support feet with base plates), or embedded below the floor.
+  - Each style remembers its own settings. Reset puts a style back to its defaults. Presets save a configuration for all your files, and can be exported and imported to share them.
+  - The handrail is one block on the nbHandrail layer, with posts, rails, infill and glass on sub-layers and repeated parts as nested blocks. Select a baked handrail and run nbHandrail to change it.
+  - Baking is one undo step (before, Undo didn't remove the handrail). Dimensions work in any model unit (they were millimetres only), and existing layers keep their colours.
+  - The window shows the live preview with optional dimensions, has a guide behind its ? button, and counts posts and bays, warning when a bay is too short for its infill. -nbHandrail asks for the path and style on the command line, for macros.
+  - The 5 m railing on Enter is gone: nbHandrailDemo gives a ready-made example instead.
 - nbGFA draws each volume in its use's colour while its window is open, in every display mode (Arctic and Rendered too), instead of changing the volumes' object colours. Volumes coloured by an earlier version keep that colour until they are assigned again.
 - nbGFA and nbAF each have an eye in their window header. When both are open, only one shows its colours in the viewports, so they don't mix: the one opened last. Click a closed eye to switch, or the open eye to hide them.
 - nbAF's depth dimensions are white with a thin dark edge, so they read on the blue areas and on any background.

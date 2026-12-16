@@ -4,37 +4,25 @@
 //   npm run render            all scenes
 //   npm run render -- nbAF    one scene
 //   npm run serve             play the scenes in a browser at the printed address
-import { createServer } from 'node:http';
-import { readFile, readdir, mkdir, rm, writeFile } from 'node:fs/promises';
-import { extname, join, resolve, dirname } from 'node:path';
+import { readdir, mkdir, rm } from 'node:fs/promises';
+import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { startServer } from './server.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const out = resolve(root, '..', 'assets', 'demos');
 const GIF_FPS = 20;
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.txt': 'text/plain' };
-const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  // /site/ serves the demo site (DemoSite.txt) from the plugin source, so previews use the same geometry as the demos.
-  const site = resolve(root, '..', 'src', 'Numbat', 'Numbat', 'Commands', 'Demo');
-  const file = path.startsWith('/site/') ? resolve(site, '.' + path.slice(5))
-    : resolve(root, '.' + (path === '/' ? '/index.html' : path));
-  if (!file.startsWith(root) && !file.startsWith(site)) { res.writeHead(403).end(); return; }
-  try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(body);
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise(r => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const server = await startServer(root);
+const { base } = server;
 
 const args = process.argv.slice(2);
 if (args.includes('--serve')) {
   const all = (await readdir(join(root, 'scenes'))).filter(f => !f.startsWith('_')).map(f => f.replace(/\.js$/, ''));
   console.log(all.map(s => `${base}/?scene=${s}`).join('\n'));
+  console.log(`${base}/thumbs.html  (nbHandrail's style thumbnails, see thumbs.mjs)`);
   console.log('Ctrl+C to stop.');
 } else {
   const scenes = args.length ? args
