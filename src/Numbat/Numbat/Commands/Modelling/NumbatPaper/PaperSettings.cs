@@ -23,8 +23,20 @@ namespace Numbat.Commands.Modelling.NumbatPaper
         public double CustomWidth { get; set; } = 1000;
         public double CustomHeight { get; set; } = 700;
 
-        /// <summary>Adds a text such as "A1 landscape · 1:200" in the sheet's lower right corner.</summary>
-        public bool Label { get; set; }
+        /// <summary>Margin on paper, in mm, between the sheet's edge and the printable area. 0: no inner rectangle.</summary>
+        public double Padding { get; set; } = 10;
+
+        /// <summary>Plane the sheets are placed on: a key from <see cref="PaperPlanes"/>.</summary>
+        public string Plane { get; set; } = PaperPlanes.Top;
+
+        /// <summary>Makes a layout with a detail at the scale for each sheet.</summary>
+        public bool Layouts { get; set; } = true;
+
+        /// <summary>Start of each sheet's name, before its number. Empty: the sheet size, e.g. "A1-".</summary>
+        public string NamePrefix { get; set; } = string.Empty;
+
+        /// <summary>Writes the sheet's name next to it, above its top left corner.</summary>
+        public bool Label { get; set; } = true;
 
         public PaperSettings Clone() => (PaperSettings)MemberwiseClone();
 
@@ -41,6 +53,11 @@ namespace Numbat.Commands.Modelling.NumbatPaper
             double h = p.GetDouble(Prefix + "customHeight", s.CustomHeight);
             if (PaperSolver.IsValidPaperLength(w)) s.CustomWidth = w;
             if (PaperSolver.IsValidPaperLength(h)) s.CustomHeight = h;
+            double padding = p.GetDouble(Prefix + "padding", s.Padding);
+            if (PaperSolver.IsValidPadding(s, padding)) s.Padding = padding;
+            s.Plane = p.GetString(Prefix + "plane", s.Plane);
+            s.Layouts = p.GetBool(Prefix + "layouts", s.Layouts);
+            s.NamePrefix = p.GetString(Prefix + "namePrefix", s.NamePrefix);
             s.Label = p.GetBool(Prefix + "label", s.Label);
             return s;
         }
@@ -53,6 +70,10 @@ namespace Numbat.Commands.Modelling.NumbatPaper
             p.SetDouble(Prefix + "scale", Scale);
             p.SetDouble(Prefix + "customWidth", CustomWidth);
             p.SetDouble(Prefix + "customHeight", CustomHeight);
+            p.SetDouble(Prefix + "padding", Padding);
+            p.SetString(Prefix + "plane", Plane ?? PaperPlanes.Top);
+            p.SetBool(Prefix + "layouts", Layouts);
+            p.SetString(Prefix + "namePrefix", NamePrefix ?? string.Empty);
             p.SetBool(Prefix + "label", Label);
         }
     }

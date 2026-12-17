@@ -101,6 +101,65 @@ namespace Numbat.Commands.Modelling.NumbatPaper
             return null;
         }
 
+        /// <summary>Padding must leave a printable area of at least 1 mm each way.</summary>
+        public static bool IsValidPadding(PaperSettings s, double mm)
+        {
+            if (double.IsNaN(mm) || mm < 0) return false;
+            (double w, double h) = PaperMm(s);
+            return mm * 2 < Math.Min(w, h) - 1;
+        }
+
+        /// <summary>Printable area (the sheet less its padding) in model units.</summary>
+        public static (double width, double height) PrintableModelSize(PaperSettings s, RhinoDoc doc)
+        {
+            (double w, double h) = PaperMm(s);
+            double f = PaperToModel(s, doc);
+            return ((w - 2 * s.Padding) * f, (h - 2 * s.Padding) * f);
+        }
+
+        /// <summary>The start of each sheet's name: the user's prefix, or the sheet size and a dash ("A1-", "Sheet-").</summary>
+        public static string NamePrefix(PaperSettings s)
+        {
+            string prefix = s.NamePrefix ?? string.Empty;
+            if (prefix.Trim().Length > 0) return prefix;
+            return s.Size == PaperSize.Custom ? "Sheet-" : s.Size + "-";
+        }
+
+        /// <summary>"A1-03 · 1:200".</summary>
+        public static string SheetName(string prefix, int number, double scale) =>
+            $"{prefix}{number.ToString("00", CultureInfo.InvariantCulture)} · {FormatScale(scale)}";
+
+        /// <summary>The number after <paramref name="prefix"/> in a sheet name, or 0 when the name doesn't start with it.</summary>
+        public static int NumberIn(string name, string prefix)
+        {
+            if (string.IsNullOrEmpty(name) || !name.StartsWith(prefix, StringComparison.Ordinal)) return 0;
+            int i = prefix.Length, n = 0;
+            while (i < name.Length && char.IsDigit(name[i]) && n < 100000) n = n * 10 + (name[i++] - '0');
+            return n;
+        }
+
+        /// <summary>
+        /// The sheet's centre plane read back from its outline (as made by <see cref="Outline"/>: first edge along X,
+        /// last edge along Y). Null when the curve isn't such a rectangle.
+        /// </summary>
+        public static Plane? PlaneFromOutline(Polyline p)
+        {
+            if (p == null || p.Count != 5) return null;
+            Vector3d x = p[1] - p[0], y = p[3] - p[0];
+            if (!x.Unitize() || !y.Unitize() || Math.Abs(x * y) > 1e-6) return null;
+            Point3d centre = (p[0] + p[2]) / 2;
+            return new Plane(centre, x, y);
+        }
+
+        /// <summary>Turn about the plane's Z, in degrees, that lays the sheet's bottom edge along <paramref name="direction"/>.</summary>
+        public static double? AngleAlong(Plane plane, Vector3d direction)
+        {
+            double x = direction * plane.XAxis, y = direction * plane.YAxis;
+            if (Math.Abs(x) < RhinoMath.ZeroTolerance && Math.Abs(y) < RhinoMath.ZeroTolerance) return null;
+            double degrees = RhinoMath.ToDegrees(Math.Atan2(y, x)) % 360;
+            return degrees < 0 ? degrees + 360 : degrees;
+        }
+
         /// <summary>"A1 landscape · 1:200", or "700 × 1000 mm portrait · 1:50" for a custom sheet.</summary>
         public static string Name(PaperSettings s)
         {
@@ -116,7 +175,10 @@ namespace Numbat.Commands.Modelling.NumbatPaper
             string unit = doc.GetUnitSystemName(true, false, true, true);
             double magnitude = Math.Abs(value);
             string format = magnitude >= 1000 ? "#,0" : magnitude >= 100 ? "#,0.#" : magnitude >= 1 ? "#,0.##" : "0.####";
-            return value.ToString(format, CultureInfo.CurrentCulture) + " " + unit;
+            // Thousands grouped with a space: "168.200 mm" (Danish, German) reads as 168.2 mm.
+            var numbers = (NumberFormatInfo)CultureInfo.CurrentCulture.NumberFormat.Clone();
+            numbers.NumberGroupSeparator = " ";
+            return value.ToString(format, numbers) + " " + unit;
         }
 
         private static string Mm(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);

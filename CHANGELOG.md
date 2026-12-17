@@ -5,7 +5,7 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 ## [Unreleased]
 
 ### Added
-- nbPaper: draws a rectangle the size of a paper sheet at a drawing scale (A0 to A4 or a custom size, portrait or landscape, at 1:200, 1:1000 or any 1:N) on your 1:1 plan, so you can see what fits on the sheet. Pick the sheet in a popup that shows its size in the model, then click the sheet's centre while it follows the mouse; Rotate turns it. Esc while placing takes you back to the popup. The outline goes on an `nbPaper` layer, with an optional label such as "A1 landscape · 1:200".
+- nbPaper: draws paper sheets at a drawing scale on your 1:1 plan (A0 to A4 or a custom size, portrait or landscape, at 1:200, 1:1000 or any 1:N), each with a layout at that scale. Pick the sheet, padding and plane (Top, a construction plane or a named view) in a popup, then click each sheet's centre until you press Enter; Rotate and AlignToLine turn them. Each sheet gets an inner rectangle for the printable area, a numbered name such as "A1-01 · 1:200" written next to it, and a layout of the same name whose locked detail fills the printable area at the scale. In Rhino 9 the layouts go into a layout group. `nbPaperSync` lines the layouts up again after you move or turn a sheet, and copies renamed layout names to their sheets.
 
 ### Changed
 - nbGFA draws each volume in its use's colour while its window is open, in every display mode (Arctic and Rendered too), instead of changing the volumes' object colours. Volumes coloured by an earlier version keep that colour until they are assigned again.

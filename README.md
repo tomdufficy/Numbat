@@ -18,7 +18,7 @@ Architectural modelling and analysis tools for Rhino 8. Every command starts wit
 | [`nbHandrail`](#nbhandrail) | Configurable handrails with rails, posts, infill and panels. |
 | [`nbPavementPlacer`](#nbpavementplacer) | Arrays a paving module along curves. |
 | [`nbRandomColour`](#nbrandomcolour) | Randomises layer colours. |
-| [`nbPaper`](#nbpaper) | Draws the outline of a paper sheet (A0–A4 or custom) at a drawing scale, to see what fits on it. |
+| [`nbPaper`](#nbpaper) | Draws paper sheets (A0–A4 or custom) at a drawing scale on your plan, each with a layout at that scale. |
 
 ## Installation
 
@@ -122,14 +122,17 @@ Randomises layer colours, either per layer or per top-level layer group, with li
 
 ## nbPaper
 
-Draws a rectangle the size of a paper sheet at a drawing scale, for example A1 at 1:200, on a 1:1 plan, so you can see what fits on the sheet.
+Draws paper sheets at a drawing scale, for example A1 at 1:200, on a 1:1 plan, and makes a layout for each one. Put your plans inside the sheets, and the layouts are already set up at the right scale.
 
-- Choose **Sheet** (A0 to A4, or a custom size in mm on paper), **Orientation** and **Scale** (pick one or type any 1:N). The popup shows the sheet's size in the model's units as you change them.
-- Click **Place**, then click the sheet's centre. The sheet follows the mouse on the active construction plane. **Rotate** turns it by an angle or along two points you pick.
-- Esc while placing takes you back to the popup with your choices kept; Cancel or Esc in the popup ends the command.
-- The outline goes on a layer named `nbPaper`, named after the sheet ("A1 landscape · 1:200"). **Add a label** also writes that text in the sheet's lower right corner, 5 mm high on paper, grouped with the outline.
+- Choose **Sheet** (A0 to A4, or a custom size in mm on paper), **Orientation**, **Scale** (pick one or type any 1:N) and **Padding** (the margin in mm on paper between the sheet's edge and the printable area). The popup shows the sheet's size in the model's units as you change them.
+- **Plane** is where the sheets go: Top (the default), the active construction plane, a named construction plane or a named view. Each layout looks straight down onto that plane, with the sheet's top edge at the top of the page.
+- Click **Place**, then click each sheet's centre. Sheets follow the mouse and are placed one after another until you press Enter. **Rotate** turns them by an angle or along two points; **AlignToLine** lines their bottom edge up with a line or curve you pick. The turn is kept for every sheet that follows, so a plan can stay on real north in the model and still come out upright on its layout.
+- Each sheet is an outline, an inner rectangle for the printable area (when there is padding) and its name, grouped on a layer named `nbPaper`. Names are numbered on from a prefix ("A1-01 · 1:200", "A1-02 · 1:200", ...); change the prefix under **Name**. The name is written above the sheet's top left corner, outside the sheet so it never prints.
+- With **Make a layout for each sheet**, each sheet gets a layout of the same name, the size of the paper, with one detail that fills the printable area at the scale, centred on the sheet and locked. In Rhino 9 the layouts of one run go into a layout group named after the prefix ("A1"), so you can print or export them together; Rhino 8 has no layout groups.
+- Moved or turned a sheet, or renamed a layout? Run `nbPaperSync`: each detail follows its sheet again, and a layout's new name is copied to its sheet. A copied sheet has no layout of its own.
+- Undo removes the sheets but not their layouts; delete those in the Layouts panel.
 
-For macros, `-nbPaper` asks for the centre on the command line, with the sheet, orientation, scale and label as options.
+For macros, `-nbPaper` asks for the centres on the command line, with the sheet, orientation, scale, padding, plane (Top or the active construction plane), layouts, name prefix and label as options.
 
 ## Commands in rework
 
