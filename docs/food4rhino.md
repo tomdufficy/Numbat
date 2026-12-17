@@ -21,7 +21,7 @@ Checked at every release (step 3 of `.claude/skills/release/SKILL.md`). Compare 
 
 When something needs updating, give the maintainer the new text for each field (short description checked against 180 characters, body with the formatting described below) and a zip of any files to upload, then update this record in the same PR or right after.
 
-## Current page (since 0.4.0-beta.1, November 2026)
+## Current page (since 0.5.0-beta.1, December 2026)
 
 ### Title
 
@@ -45,6 +45,7 @@ Numbat adds architectural modelling and analysis tools to Rhino 8. It takes care
 **Utilities**
 
 - **nbAnon** finds names, such as your company's or a client's, everywhere a Rhino file keeps text (layers, blocks, object names, user text, notes, views and more) and replaces them before you share the file. You review every place first, and all changes are one undo step.
+- **nbBlockSummary** lays out every block in the file in a grid of equal boxes on the ground, each labelled with its name and how many are placed, so you can see what a file contains at a glance.
 - **nbRandomColour** randomises layer colours.
 
 **Modelling**
