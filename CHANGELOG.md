@@ -4,6 +4,8 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [0.5.0-beta.1] - 2026-12-17
+
 ### Added
 - nbBlockSummary: lays out every block in the file in a grid of equal boxes on the ground plane, just right of the model, each block centred in its box and labelled with its name and how many are placed. Pick the blocks first from a list (all ticked, with All, None and a filter for long lists). The labels are live text fields; the grid goes on the `nbBlockSummary` layer and running it again replaces it. `-nbBlockSummary` lays out every block without the list.
 
@@ -88,7 +90,8 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 - nbRandomColour: randomises layer colours.
 - Yak package metadata and automated packaging workflow.
 
-[Unreleased]: https://github.com/tomdufficy/Numbat/compare/v0.4.0-beta.1...main
+[Unreleased]: https://github.com/tomdufficy/Numbat/compare/v0.5.0-beta.1...main
+[0.5.0-beta.1]: https://github.com/tomdufficy/Numbat/compare/v0.4.0-beta.1...v0.5.0-beta.1
 [0.4.0-beta.1]: https://github.com/tomdufficy/Numbat/compare/v0.3.0-beta.2...v0.4.0-beta.1
 [0.3.0-beta.2]: https://github.com/tomdufficy/Numbat/compare/v0.3.0-beta.1...v0.3.0-beta.2
 [0.3.0-beta.1]: https://github.com/tomdufficy/Numbat/compare/v0.2.0-beta.1...v0.3.0-beta.1
