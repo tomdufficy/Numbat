@@ -59,7 +59,7 @@ Draws the Abstandsflächen of a massing model: the areas in front of outer walls
 - **Bake** adds the result to `nbAF::` layers as closed curves, one per building face, in one undo step, with depth dimensions if you turned them on. **Export** saves a 2D top view as DXF, SVG (1:500) or JPG, in metres, with a legend: light blue Abstandsflächen, red clash zones, blue dashed plots, black footprints, and optional clash numbers, notes and dimensions.
 - Not covered yet: Baulasten, boundary walls, ignorable projections, dormers and sloping ground.
 
-The full guide, which starts with diagrams of the basic principles, is in [docs/nbAF.md](docs/nbAF.md), and in Rhino behind the window's **?** button. The legal texts, with saved copies, and which paragraphs are implemented are listed in [docs/sources/](docs/sources/README.md).
+The full guide, which starts with diagrams of the basic principles, is in [docs/nbAF.md](docs/nbAF.md), and in Rhino behind the window's **?** button. The legal texts, with links, and which paragraphs are implemented are listed in [docs/sources/](docs/sources/README.md).
 
 Everything is done from the window. These helper commands are for macros and keyboard users. They don't appear as you type, but work when typed in full:
 
@@ -70,7 +70,7 @@ Everything is done from the window. These helper commands are for macros and key
 | `nbAFAddRoad` | Pick curves to use as road centre lines. |
 | `nbAFBake` | Bake the current result to the `nbAF` layers. |
 | `nbAFClear` | Delete everything nbAF baked. The buildings stay tracked. |
-| `nbAFSources` | List the legal texts and open the saved copy or the live page. |
+| `nbAFSources` | List the legal texts and open one online. |
 | `nbAFHelp` | Opens the guide. |
 | `nbAFDemo` | Adds an example district (some 450 storey volumes) to try nbAF on. Add them in the window like your own volumes. |
 

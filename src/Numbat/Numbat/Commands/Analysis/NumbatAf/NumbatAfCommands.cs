@@ -163,8 +163,8 @@ namespace Numbat.Commands.Analysis.NumbatAf
     }
 
     /// <summary>
-    /// Lists the legal texts and data sources behind nbAF's rules, with the date each was saved, and opens one:
-    /// the copy that ships with Numbat, or the live page.
+    /// Lists the legal texts and data sources behind nbAF's rules, with the date each link was checked, and opens
+    /// one's page online. Numbat doesn't ship copies of the texts.
     /// </summary>
     // Hidden: works when typed in full, but doesn't appear in autocomplete, so typing "nb" only offers nbAF.
     [CommandStyle(Style.Hidden)]
@@ -179,21 +179,17 @@ namespace Numbat.Commands.Analysis.NumbatAf
             {
                 RhinoApp.WriteLine($"  {s.Key}: {s.Title}");
                 RhinoApp.WriteLine($"      {s.Note}");
-                if (s.File != null)
-                    RhinoApp.WriteLine($"      Saved copy ({s.Accessed}): {(s.HasLocalCopy ? s.LocalPath : "missing")}");
-                RhinoApp.WriteLine($"      Online: {s.Url}");
+                RhinoApp.WriteLine($"      Online (checked {s.Checked}): {s.Url}");
             }
             if (mode != RunMode.Interactive) return Result.Success;
 
             var gp = new GetOption();
             gp.SetCommandPrompt("Open a source (Enter to finish)");
             gp.AcceptNothing(true);
-            var online = new OptionToggle(false, "Saved", "Online");
 
             while (true)
             {
                 gp.ClearCommandOptions();
-                gp.AddOptionToggle("Copy", ref online);
                 int first = -1;
                 foreach (AfSource s in AfSources.All)
                 {
@@ -203,10 +199,9 @@ namespace Numbat.Commands.Analysis.NumbatAf
 
                 GetResult res = gp.Get();
                 if (res != GetResult.Option) return res == GetResult.Nothing ? Result.Success : Result.Cancel;
-                if (gp.Option().EnglishName == "Copy") continue;
 
                 AfSource chosen = AfSources.All[gp.OptionIndex() - first];
-                AfSources.Open(online.CurrentValue || !chosen.HasLocalCopy ? chosen.Url : chosen.LocalPath);
+                AfSources.Open(chosen.Url);
             }
         }
     }

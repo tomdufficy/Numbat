@@ -161,7 +161,7 @@ namespace Numbat.Commands.Analysis.NumbatAf
         }
     }
 
-    /// <summary>Shows docs/nbAF.md in the kit's guide window, followed by the sources and their saved copies.</summary>
+    /// <summary>Shows docs/nbAF.md in the kit's guide window, followed by the sources and their links.</summary>
     internal static class AfHelp
     {
         public static void Show() =>
@@ -172,25 +172,18 @@ namespace Numbat.Commands.Analysis.NumbatAf
             KitPalette c = Kit.Colours;
             yield return KitHelpWindow.Heading("Sources");
             yield return KitHelpWindow.Text(
-                "The legal texts were saved on the date shown and ship with Numbat, in case the online version moves or " +
-                "changes. The online link gives the current version.", KitHelpWindow.BodyFont, c.Text2);
+                "nbAF's defaults come from these texts. Numbat doesn't include copies: open the publisher's page and " +
+                "check that the version you read is the one that applies to your project. Links were checked on the date shown.",
+                KitHelpWindow.BodyFont, c.Text2);
             foreach (AfSource s in AfSources.All)
             {
                 AfSource source = s;
                 yield return new Panel { Height = 2 };
                 yield return KitHelpWindow.Text(s.Title, KitFonts.Scaled(12, Weight.Semibold), c.Text);
-                yield return KitHelpWindow.Text(s.File != null ? $"{s.Note} Saved {s.Accessed}." : s.Note, KitHelpWindow.BodyFont, c.Text2);
-                var links = new StackLayout { Orientation = Orientation.Horizontal, Spacing = 8 };
-                if (s.File != null)
-                {
-                    var saved = new KitButton("Open saved copy", ButtonKind.Ghost, KitIcon.Folder) { Enabled = s.HasLocalCopy };
-                    saved.Click += (o, e) => AfSources.Open(source.LocalPath);
-                    links.Items.Add(saved);
-                }
+                yield return KitHelpWindow.Text($"{s.Note} Link checked {s.Checked}.", KitHelpWindow.BodyFont, c.Text2);
                 var online = new KitButton("Open online", ButtonKind.Ghost);
                 online.Click += (o, e) => AfSources.Open(source.Url);
-                links.Items.Add(online);
-                yield return links;
+                yield return new StackLayout { Orientation = Orientation.Horizontal, Items = { online } };
             }
         }
     }

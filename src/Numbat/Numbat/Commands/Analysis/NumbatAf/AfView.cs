@@ -683,11 +683,7 @@ namespace Numbat.Commands.Analysis.NumbatAf
             foreach (AfSource s in AfSources.All)
             {
                 AfSource source = s;
-                var item = new SubMenuItem { Text = s.Title };
-                if (s.File != null)
-                    item.Items.Add(Item($"Open saved copy ({s.Accessed})", s.HasLocalCopy, () => AfSources.Open(source.LocalPath)));
-                item.Items.Add(Item("Open online", true, () => AfSources.Open(source.Url)));
-                sources.Items.Add(item);
+                sources.Items.Add(Item(s.Title, true, () => AfSources.Open(source.Url)));
             }
             menu.Items.Add(sources);
 

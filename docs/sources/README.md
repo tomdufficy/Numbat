@@ -1,13 +1,13 @@
 # Sources for nbAF
 
-The legal texts nbAF's rules are based on, saved in case the online versions move or change. The build copies the PDFs next to the plug-in, and nbAF (⋯ > Sources, the guide, or `nbAFSources`) opens either the saved copy or the live page. Keep this list in sync with `src/Numbat/Numbat/Commands/Analysis/NumbatAf/AfSources.cs`.
+The legal texts and data nbAF's rules are based on. Numbat doesn't include copies of them: nbAF (⋯ > Sources, the guide, or `nbAFSources`) opens the publisher's page, and you check that the version you read is the one that applies to your project. The Checked column is the date the link and version were last checked. Keep this list in sync with `src/Numbat/Numbat/Commands/Analysis/NumbatAf/AfSources.cs`.
 
-| File | What it is | Saved | Online |
-|------|------------|-------|--------|
-| [HBauO-2025-Lesefassung.pdf](HBauO-2025-Lesefassung.pdf) | Hamburgische Bauordnung vom 6. Januar 2025, nichtamtliche Lesefassung, Stand 25.09.2025. § 6 is the basis of nbAF's rules. | 2026-11-23 | [hamburg.de](https://www.hamburg.de/resource/blob/1120174/a1f3778eb712e7a95605fbc6872df915/hamburgische-bauordnung-hbauo-2025-nichtamtliche-lesefassung-data.pdf) |
-| [HBauO-FAQ-6-Abstandsflaechen.pdf](HBauO-FAQ-6-Abstandsflaechen.pdf) | Hamburg FAQ on § 6 HBauO (written for an earlier version of the law). | 2026-11-23 | [hamburg.de](https://www.hamburg.de/resource/blob/190284/553ed9c05d0bcf090c18643e534441e0/faq-06-hbauo-abstandsflaechen-data.pdf) |
-
-Linked only (web pages, not saved): the LGV Hamburg pages for the [3D-Stadtmodell](https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung/produkte-und-dienstleistungen/geodaten-des-lgv/3d-stadtmodell-244116) and [ALKIS](https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung/produkte-und-dienstleistungen/geodaten-des-lgv/alkis-244248), the data sources for neighbouring buildings and plots (not imported yet).
+| Source | What it is | Applies | Checked | Online |
+|--------|------------|---------|---------|--------|
+| HBauO 2025 | Hamburgische Bauordnung vom 6. Januar 2025, nichtamtliche Lesefassung, Stand 25.09.2025 | § 6 Abstandsflächen, the basis of nbAF's rules | 2026-11-23 | [hamburg.de](https://www.hamburg.de/resource/blob/1120174/a1f3778eb712e7a95605fbc6872df915/hamburgische-bauordnung-hbauo-2025-nichtamtliche-lesefassung-data.pdf) |
+| FAQ § 6 HBauO | Hamburg FAQ on § 6 HBauO (written for an earlier version of the law) | Gables, stepped walls, Flächenausgleich | 2026-11-23 | [hamburg.de](https://www.hamburg.de/resource/blob/190284/553ed9c05d0bcf090c18643e534441e0/faq-06-hbauo-abstandsflaechen-data.pdf) |
+| LGV 3D-Stadtmodell | LoD1/LoD2 buildings | Data source for neighbouring buildings (not imported yet) | 2026-11-23 | [hamburg.de](https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung/produkte-und-dienstleistungen/geodaten-des-lgv/3d-stadtmodell-244116) |
+| LGV ALKIS | Parcels and footprints | Data source for plot boundaries (not imported yet) | 2026-11-23 | [hamburg.de](https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung/produkte-und-dienstleistungen/geodaten-des-lgv/alkis-244248) |
 
 ## Rules in nbAF (HBauO § 6, 2025 text)
 
@@ -31,4 +31,4 @@ Linked only (web pages, not saved): the LGV Hamburg pages for the [3D-Stadtmodel
 
 Every number above can be changed in the nbAF window and is saved in the Rhino file. The window and exports say when values differ from the HBauO defaults.
 
-When a source is updated: download it again, update the date here and in `AfSources.cs`, and check that the defaults in `AfRules.cs` and the table above still match.
+When a source is updated: check the link and version, update the date here and in `AfSources.cs`, and check that the defaults in `AfRules.cs` and the table above still match.
