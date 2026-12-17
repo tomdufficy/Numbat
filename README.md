@@ -14,6 +14,7 @@ Architectural modelling and analysis tools for Rhino 8. Every command starts wit
 | [`nbGFA`](#nbgfa) | Live gross floor area tracking by use, with limits and a total target. |
 | [`nbAF`](#nbaf) | Live Abstandsflächen (setback areas, HBauO § 6) with clash checks against neighbours and plots. |
 | [`nbAnon`](#nbanon) | Finds names (your company's, a client's) everywhere in a file and anonymises them. |
+| [`nbBlockSummary`](#nbblocksummary) | Lays out every block in the file in a labelled grid on the ground. |
 | [`nbTextureShuffle`](#nbtextureshuffle) | Breaks up repeating textures by shuffling their mapping. |
 | [`nbHandrail`](#nbhandrail) | Configurable handrails with rails, posts, infill and panels. |
 | [`nbPavementPlacer`](#nbpavementplacer) | Arrays a paving module along curves. |
@@ -82,6 +83,12 @@ Finds words or phrases, such as your company's or a client's name and city (sepa
 </p>
 
 The guide is in [docs/nbAnon.md](docs/nbAnon.md), and in Rhino behind the window's **?** button (or `nbAnonHelp`).
+
+## nbBlockSummary
+
+Lays out the blocks of a file side by side, so you can see what is in it. A list of every block opens first, all ticked, with how many of each are placed in the model; untick the ones to leave out, or use **All** and **None** (long lists get a filter). **Create** puts one instance of each block in its own box, in a grid on the ground plane just right of the model: every box is the same size, made to fit the largest block, and each block sits centred in its box with its lowest point at Z = 0. Each box is labelled with the block's name and how many are placed in the model. The labels are Rhino text fields, so they stay current as you place or delete blocks, and the name follows a rename (the count only comes back after running nbBlockSummary again). Everything goes on the `nbBlockSummary` layer, one group per box; running it again replaces that layer's contents. Blocks used only inside other blocks count as 0 placed.
+
+For macros, `-nbBlockSummary` lays out every block without the list.
 
 ## nbTextureShuffle
 

@@ -4,6 +4,9 @@ This file records notable changes to Numbat. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- nbBlockSummary: lays out every block in the file in a grid of equal boxes on the ground plane, just right of the model, each block centred in its box and labelled with its name and how many are placed. Pick the blocks first from a list (all ticked, with All, None and a filter for long lists). The labels are live text fields; the grid goes on the `nbBlockSummary` layer and running it again replaces it. `-nbBlockSummary` lays out every block without the list.
+
 ### Changed
 - nbGFA draws each volume in its use's colour while its window is open, in every display mode (Arctic and Rendered too), instead of changing the volumes' object colours. Volumes coloured by an earlier version keep that colour until they are assigned again.
 - nbGFA and nbAF each have an eye in their window header. When both are open, only one shows its colours in the viewports, so they don't mix: the one opened last. Click a closed eye to switch, or the open eye to hide them.
