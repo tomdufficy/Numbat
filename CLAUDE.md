@@ -12,7 +12,7 @@ src/Numbat/Numbat/UI/               Numbat's shared Eto UI kit (Kit*, Display): 
 src/Numbat/Numbat/Commands/
   Analysis/                          nbGFA (live GFA window + nbGFAAssign/Check/Help), nbAF (Abstandsflächen window + helpers)
   Modelling/                         nbHandrail, nbPavementPlacer, nbRandomColour, nbTextureShuffle
-  Utilities/                         nbAnon (find and anonymise a phrase everywhere in the file)
+  Utilities/                         nbAnon (find and anonymise a phrase everywhere in the file), nbBlockSummary (every block in a labelled grid)
   Preview/                           in rework, Debug builds only: nbStair*, nbPV (see "Preview commands")
   Demo/                              DemoSite: the one example district every <command>Demo builds (DemoSite.txt, embedded)
 scripts/Build-YakPackage.ps1         build + package into dist/*.yak (used by CI and locally)
